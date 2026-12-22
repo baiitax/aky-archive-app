@@ -1,5 +1,6 @@
+import Image from 'next/image';
 import Link from 'next/link';
-import { LuArrowUpRight, LuMapPin, LuMail, LuPhone, LuClock, LuShieldCheck } from 'react-icons/lu';
+import { LuArrowUpRight, LuAward, LuMapPin, LuMail, LuPhone, LuClock, LuShieldCheck } from 'react-icons/lu';
 import { BRAND, KANO_CHAPTERS } from '@/lib/brand';
 import { FOOTER_CONTENT, CONTACT_CONTENT, SITE_META } from '@/lib/legacy-content/site';
 import { GOVERNOR_PROFILE_DATA } from '@/lib/legacy-content/governor';
@@ -139,6 +140,57 @@ export function SiteFooter() {
             </ul>
           </div>
         </div>
+
+        {/* Executive Attribution / "Powered By" Card */}
+        <section
+          aria-label="Project powered by attribution"
+          className="mt-12 rounded-2xl border border-[#C49B47]/25 border-l-2 border-l-[#C49B47] bg-[#062417]/80 p-5 sm:p-6"
+        >
+          <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
+              <div className="mx-auto h-[92px] w-[92px] shrink-0 overflow-hidden rounded-xl bg-[#062417] p-0.5 ring-1 ring-[#C49B47]/50 sm:mx-0 sm:h-[96px] sm:w-[96px]">
+                <Image
+                  src="/images/leadership/ssa-digital-media.jpeg"
+                  alt="Abdullahi I. Ibrahim, Senior Special Assistant (SSA) on Digital Media, Kano State"
+                  width={96}
+                  height={96}
+                  unoptimized
+                  loading="lazy"
+                  className="h-full w-full rounded-[10px] object-cover object-top"
+                />
+              </div>
+              <div className="text-center sm:text-left">
+                <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold tracking-[0.12em] uppercase text-[#C49B47]">
+                  <LuAward className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Project Powered By</span>
+                </p>
+                <h2 className="mt-1 font-serif text-lg font-semibold tracking-tight text-white sm:text-xl">
+                  {FOOTER_CONTENT.headings[1]}
+                </h2>
+                <p className="mt-0.5 text-sm font-medium text-[#E8DFC8]">
+                  Senior Special Assistant (SSA) on Digital Media · Kano State
+                </p>
+                <p className="mt-1.5 max-w-[58ch] text-xs leading-relaxed text-slate-300 sm:text-[13px]">
+                  Office of the Executive Governor of Kano State · Spearheading digital documentation and public
+                  preservation of Kano’s governance archive.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-col items-center gap-2 border-t border-white/10 pt-4 sm:flex-row sm:justify-between md:shrink-0 md:flex-col md:items-end md:border-t-0 md:border-l md:border-l-white/10 md:pl-6 md:pt-0">
+              <span className="inline-flex items-center rounded-full border border-[#C49B47]/30 bg-white/[0.04] px-3 py-1 font-mono text-[10px] font-semibold tracking-[0.1em] uppercase text-[#E8DFC8]">
+                Digital Media &amp; Archival Initiative
+              </span>
+              <Link
+                href="/contact"
+                className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-medium text-slate-200 transition-colors hover:text-[#C49B47]"
+              >
+                <span>Contact Archive Desk</span>
+                <LuArrowUpRight className="h-3.5 w-3.5 text-[#C49B47]" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </section>
 
         {/* Verbatim legacy attribution bar */}
         <div className="mt-12 border-t border-white/10 pt-7 text-xs text-slate-300">

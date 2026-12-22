@@ -609,7 +609,31 @@
 .admin-workbench .tiptap-toolbar .btn { min-height: 32px; min-width: 32px; padding: 0.3rem 0.6rem; font-size: 0.78rem; }
 
 @media (max-width: 639px) {
-  .admin-workbench .row > .col-6 { grid-column: span 12 / span 12; }
+  .admin-workbench { overflow-x: clip; }
+  .admin-workbench .row > .col-6,
+  .admin-workbench .row > .col-4 { grid-column: span 12 / span 12; }
+  .admin-workbench .card-header,
+  .admin-workbench .card-body,
+  .admin-workbench .card-footer { padding-left: 1rem; padding-right: 1rem; }
+  .admin-workbench .card-body { padding-top: 1rem; padding-bottom: 1rem; }
+  .admin-workbench .table-responsive {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .admin-workbench .form-control,
+  .admin-workbench .form-select,
+  .admin-workbench input:not([type='checkbox']):not([type='radio']):not([type='file']),
+  .admin-workbench select,
+  .admin-workbench textarea {
+    max-width: 100%;
+    font-size: 16px;
+  }
+  .admin-workbench .btn { min-height: 44px; }
+  .admin-workbench .tiptap-toolbar { flex-wrap: wrap; gap: 0.35rem; }
+  .admin-workbench .tiptap-toolbar .btn { min-height: 38px; min-width: 38px; }
 }
 
 /* Hide unstyled Tabler `<i class="ti ...">` glyph nodes (no Tabler icon font is loaded in the workbench) */

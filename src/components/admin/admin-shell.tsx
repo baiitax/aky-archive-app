@@ -362,10 +362,144 @@ export function AdminShell({
           </div>
         </header>
 
-        <main className="min-w-0 flex-1 px-3 py-5 sm:px-6 sm:py-7 lg:px-8">
+        <main className="min-w-0 flex-1 px-3 py-4 pb-24 sm:px-6 sm:py-7 sm:pb-24 lg:px-8 lg:pb-7">
           <div className="mx-auto w-full max-w-[1440px] min-w-0">{children}</div>
         </main>
       </div>
+
+      {/* Phone / Tablet Bottom Navigation (visible below lg breakpoint) */}
+      <nav
+        aria-label="Mobile quick navigation"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--wb-line)] bg-[var(--wb-surface)]/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] lg:hidden"
+      >
+        <div className="mx-auto grid max-w-lg grid-cols-5 items-stretch">
+          <Link
+            href="/admin"
+            aria-current={pathname === '/admin' ? 'page' : undefined}
+            className={`relative flex min-h-[58px] flex-col items-center justify-center gap-0.5 px-1 text-[10.5px] font-medium transition-colors ${
+              pathname === '/admin'
+                ? 'text-[#0B4D32] dark:text-emerald-300'
+                : 'text-[var(--wb-muted)] hover:text-[var(--wb-ink)]'
+            }`}
+          >
+            {pathname === '/admin' ? (
+              <span className="absolute top-0 h-[2.5px] w-8 rounded-b-full bg-[#C49B47]" aria-hidden="true" />
+            ) : null}
+            <LuLayoutDashboard className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span className="truncate">Home</span>
+          </Link>
+
+          {roleHasPermission(role, 'content.read') ? (
+            <Link
+              href="/admin/projects"
+              aria-current={pathname === '/admin/projects' || pathname.startsWith('/admin/projects/') ? 'page' : undefined}
+              className={`relative flex min-h-[58px] flex-col items-center justify-center gap-0.5 px-1 text-[10.5px] font-medium transition-colors ${
+                pathname === '/admin/projects' || pathname.startsWith('/admin/projects/')
+                  ? 'text-[#0B4D32] dark:text-emerald-300'
+                  : 'text-[var(--wb-muted)] hover:text-[var(--wb-ink)]'
+              }`}
+            >
+              {pathname === '/admin/projects' || pathname.startsWith('/admin/projects/') ? (
+                <span className="absolute top-0 h-[2.5px] w-8 rounded-b-full bg-[#C49B47]" aria-hidden="true" />
+              ) : null}
+              <LuFolderKanban className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <span className="truncate">Projects</span>
+            </Link>
+          ) : (
+            <Link
+              href="/admin/profile"
+              aria-current={pathname.startsWith('/admin/profile') ? 'page' : undefined}
+              className={`relative flex min-h-[58px] flex-col items-center justify-center gap-0.5 px-1 text-[10.5px] font-medium transition-colors ${
+                pathname.startsWith('/admin/profile')
+                  ? 'text-[#0B4D32] dark:text-emerald-300'
+                  : 'text-[var(--wb-muted)] hover:text-[var(--wb-ink)]'
+              }`}
+            >
+              {pathname.startsWith('/admin/profile') ? (
+                <span className="absolute top-0 h-[2.5px] w-8 rounded-b-full bg-[#C49B47]" aria-hidden="true" />
+              ) : null}
+              <LuUserRound className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <span className="truncate">Profile</span>
+            </Link>
+          )}
+
+          {roleHasPermission(role, 'content.read') ? (
+            <Link
+              href="/admin/news"
+              aria-current={pathname === '/admin/news' || pathname.startsWith('/admin/news/') ? 'page' : undefined}
+              className={`relative flex min-h-[58px] flex-col items-center justify-center gap-0.5 px-1 text-[10.5px] font-medium transition-colors ${
+                pathname === '/admin/news' || pathname.startsWith('/admin/news/')
+                  ? 'text-[#0B4D32] dark:text-emerald-300'
+                  : 'text-[var(--wb-muted)] hover:text-[var(--wb-ink)]'
+              }`}
+            >
+              {pathname === '/admin/news' || pathname.startsWith('/admin/news/') ? (
+                <span className="absolute top-0 h-[2.5px] w-8 rounded-b-full bg-[#C49B47]" aria-hidden="true" />
+              ) : null}
+              <LuNewspaper className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <span className="truncate">News</span>
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              className="relative flex min-h-[58px] flex-col items-center justify-center gap-0.5 px-1 text-[10.5px] font-medium text-[var(--wb-muted)] transition-colors hover:text-[var(--wb-ink)]"
+              aria-label="Search admin workbench"
+            >
+              <LuSearch className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <span className="truncate">Search</span>
+            </button>
+          )}
+
+          {roleHasPermission(role, 'messages.moderate') ? (
+            <Link
+              href="/admin/contact-messages"
+              aria-current={pathname.startsWith('/admin/contact-messages') ? 'page' : undefined}
+              className={`relative flex min-h-[58px] flex-col items-center justify-center gap-0.5 px-1 text-[10.5px] font-medium transition-colors ${
+                pathname.startsWith('/admin/contact-messages')
+                  ? 'text-[#0B4D32] dark:text-emerald-300'
+                  : 'text-[var(--wb-muted)] hover:text-[var(--wb-ink)]'
+              }`}
+            >
+              {pathname.startsWith('/admin/contact-messages') ? (
+                <span className="absolute top-0 h-[2.5px] w-8 rounded-b-full bg-[#C49B47]" aria-hidden="true" />
+              ) : null}
+              <LuMessageSquare className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <span className="truncate">Inbox</span>
+            </Link>
+          ) : (
+            <Link
+              href="/admin/profile"
+              aria-current={pathname.startsWith('/admin/profile') ? 'page' : undefined}
+              className={`relative flex min-h-[58px] flex-col items-center justify-center gap-0.5 px-1 text-[10.5px] font-medium transition-colors ${
+                pathname.startsWith('/admin/profile')
+                  ? 'text-[#0B4D32] dark:text-emerald-300'
+                  : 'text-[var(--wb-muted)] hover:text-[var(--wb-ink)]'
+              }`}
+            >
+              {pathname.startsWith('/admin/profile') ? (
+                <span className="absolute top-0 h-[2.5px] w-8 rounded-b-full bg-[#C49B47]" aria-hidden="true" />
+              ) : null}
+              <LuUserRound className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <span className="truncate">Profile</span>
+            </Link>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            className={`relative flex min-h-[58px] flex-col items-center justify-center gap-0.5 px-1 text-[10.5px] font-medium transition-colors ${
+              drawerOpen
+                ? 'text-[#0B4D32] dark:text-emerald-300'
+                : 'text-[var(--wb-muted)] hover:text-[var(--wb-ink)]'
+            }`}
+            aria-label="Open all admin sections"
+          >
+            <LuMenu className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span className="truncate">More</span>
+          </button>
+        </div>
+      </nav>
     </div>
   );
 }
