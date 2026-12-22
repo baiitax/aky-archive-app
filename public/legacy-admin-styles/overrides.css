@@ -1,0 +1,19 @@
+/* Minimal admin shell adjustments for react-icons & TipTap inside Modernize classes — theme palette stays 100% Modernize */
+.rbi { display: inline-flex; align-items: center; justify-content: center; line-height: 1; font-style: normal; vertical-align: middle; }
+.rbi > svg { width: 1em; height: 1em; display: block; }
+.left-sidebar .sidebar-link { align-items: center; }
+body { font-family: "Plus Jakarta Sans", sans-serif; background-color: #F6F9FC; color: #5A6A85; }
+.tiptap-shell { border: 1px solid #dfe5ef; border-radius: 7px; background: #fff; }
+.tiptap-toolbar { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px; border-bottom: 1px solid #dfe5ef; background: #f8f9fa; }
+.tiptap-content { min-height: 220px; padding: 16px; outline: none; }
+.tiptap-content h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: .75rem; }
+.tiptap-content h3 { font-size: 1.25rem; font-weight: 600; margin-bottom: .6rem; }
+.tiptap-content ul, .tiptap-content ol { padding-left: 1.4rem; margin-bottom: 1rem; }
+.tiptap-content blockquote { border-left: 4px solid #5D87FF; padding-left: 14px; color: #5A6A85; margin-bottom: 1rem; }
+.tiptap-content table { border-collapse: collapse; width: 100%; margin-bottom: 1rem; }
+.tiptap-content td, .tiptap-content th { border: 1px solid #dfe5ef; padding: 8px; }
+.tiptap-content img { max-width: 100%; height: auto; }
+.fc { color: #2A3547; font-family: "Plus Jakarta Sans", sans-serif; }
+.tiptap-content .ProseMirror { outline: none; min-height: 190px; }
+.tiptap-content .ProseMirror p { margin-bottom: .6rem; }
+.tiptap-content .ProseMirror li p { margin-bottom: .15rem; }

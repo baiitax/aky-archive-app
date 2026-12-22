@@ -1,0 +1,28 @@
+# Dependencies & build output
+/node_modules
+/.next
+/out
+/build
+/next-env.d.ts
+tsconfig.tsbuildinfo
+
+# Environment files (never commit secrets; only .env.example is tracked)
+.env
+.env.*
+!.env.example
+
+# Raw SQL dumps / database backups (never expose in public/)
+*.sql
+!supabase/migrations/*.sql
+!supabase/seed.sql
+public/*.sql
+public/**/*.sql
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+.vercel
+
+# Local verification artifacts
+/verification-report.json

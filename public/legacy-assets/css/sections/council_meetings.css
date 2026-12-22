@@ -1,0 +1,44 @@
+/*--------------------------------------------------------------
+# Council Meetings Section
+--------------------------------------------------------------*/
+.council-meetings .meeting-item {
+  border: 1px solid #ddd;
+  padding: 20px;
+  margin-bottom: 20px;
+  border-radius: 5px;
+  background-color: var(--surface-color); /* Use a CSS variable for background color */
+}
+
+.council-meetings .meeting-item .meeting-date {
+  font-weight: bold;
+  color: var(--accent-color); /* Use a CSS variable for accent color */
+  margin-bottom: 10px;
+}
+
+.council-meetings .meeting-item h3 {
+  font-size: 1.5rem;
+  margin-bottom: 10px;
+}
+
+.council-meetings .meeting-item p {
+  font-size: 1rem;
+  color: var(--default-color); /* Use a CSS variable for text color */
+}
+
+.council-meetings .meeting-item .read-more {
+  color: var(--accent-color); /* Use a CSS variable for accent color */
+  text-decoration: none;
+}
+.council-meetings .meeting-item .read-more:hover {
+  text-decoration: underline;
+}
+
+.council-meetings .meeting-item .download-pdf {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--contrast-color);
+  background-color: var(--accent-color);
+  padding: 8px 15px;
+  border-radius: 5px;
+  text-decoration: none;
+}

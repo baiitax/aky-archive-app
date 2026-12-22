@@ -1,0 +1,23 @@
+{
+  "strippedTagsSummary": {
+    "byTag": {
+      "h5": 14,
+      "div": 580,
+      "span": 76
+    },
+    "totalCount": 670,
+    "affectedRecordsCount": 7
+  },
+  "counts": {
+    "ministries": 10,
+    "projects": 230,
+    "news_articles": 2,
+    "press_releases": 47,
+    "council_meetings": 19,
+    "governor_visitations": 0,
+    "governors_gallery": 130,
+    "video_gallery": 0,
+    "page_views": 0,
+    "page_visits": 8782
+  }
+}
