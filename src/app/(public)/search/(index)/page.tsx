@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { buildPageMetadata } from '@/lib/seo/metadata';
 import { LuSearch, LuArrowUpRight, LuClock, LuCompass } from 'react-icons/lu';
 import { runArchiveSearch, SEARCH_MODULES, type SearchModuleKey } from '@/lib/data/search';
 import { getAllPublishedProjects, getAllPublishedNews, getAllPublishedPress, getAllPublishedCouncil } from '@/lib/data/public';
@@ -11,11 +12,12 @@ import { defaultHeaderArtwork } from '@/lib/server/asset-presence';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Search the Archive',
-  description: 'Search across projects, news, press releases, council meetings, and visitations in the Kano State archive.',
-  alternates: { canonical: '/search' },
-};
+  description: 'Search across projects, news, press releases, Executive Council meetings, and governor visitations in the official Kano State digital archive.',
+  path: '/search',
+  robots: { index: false, follow: true },
+});
 
 function firstStr(v: string | string[] | undefined): string {
   return Array.isArray(v) ? v[0] ?? '' : v ?? '';
@@ -154,7 +156,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                       <img
                         src={hit.imageUrl}
                         alt=""
-                        className="h-28 w-full shrink-0 rounded-xl object-cover sm:w-36"
+                        className="h-28 w-full shrink-0 rounded-xl bg-surface-muted object-contain sm:w-36"
                       />
                     ) : null}
                     <div className="min-w-0 flex-1">

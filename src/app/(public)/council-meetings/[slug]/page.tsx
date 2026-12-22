@@ -7,7 +7,10 @@ import { getCouncilPdfMetaMap, NO_PDF_META } from '@/lib/data/documents';
 import { formatLongDate, formatShortDate, plainTextSnippet } from '@/lib/text';
 import { formatFileSize } from '@/lib/brand';
 import { Eyebrow, Sha256Badge, VerifiedDocBadge } from '@/components/ui/display';
-import { SafeRichHtml, JsonLd } from '@/components/public/safe-rich-html';
+import { SafeRichHtml } from '@/components/public/safe-rich-html';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { buildPageMetadata, notFoundSeoMetadata, toPlainMetaDescription, toPlainText } from '@/lib/seo/metadata';
+import { breadcrumbSchema, digitalDocumentSchema } from '@/lib/seo/structured-data';
 import { TrackPageVisit } from '@/components/public/track-visit';
 import { ViewIncrement } from '@/components/public/view-increment';
 import { PdfPreviewButton } from '@/components/public/pdf-preview';
@@ -17,14 +20,19 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const data = await getCouncilMeetingByParam(slug);
-  if (!data) return { title: 'Council Meeting Not Found' };
-  const desc = plainTextSnippet(data.meeting.description, 160) || `Executive Council meeting record dated ${formatLongDate(data.meeting.date)}.`;
-  return {
-    title: data.meeting.title,
+  if (!data) return notFoundSeoMetadata();
+  const meeting = data.meeting;
+  const desc =
+    toPlainMetaDescription(meeting.description || meeting.title, 158) ||
+    `Executive Council meeting record dated ${formatLongDate(meeting.date)}.`;
+  return buildPageMetadata({
+    title: meeting.title,
     description: desc,
-    alternates: { canonical: `/council-meetings/${data.meeting.slug}` },
-    openGraph: { type: 'article', title: data.meeting.title, description: desc, publishedTime: data.meeting.date },
-  };
+    path: `/council-meetings/${meeting.slug}`,
+    coverImages: data.featuredImage
+      ? [{ url: data.featuredImage.url, width: data.featuredImage.width, height: data.featuredImage.height, alt: meeting.title }]
+      : undefined,
+  });
 }
 
 export default async function CouncilMeetingDetailPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -41,17 +49,28 @@ export default async function CouncilMeetingDetailPage({ params }: { params: Pro
   const related = allMeetings.filter((m) => m.id !== meeting.id).slice(0, 5);
   const resolvedGallery = galleryItems.map((g) => g.image).filter((g): g is NonNullable<typeof g> => Boolean(g));
 
-  const ldJson: Record<string, unknown> = {
-    '@context': 'https://schema.org',
-    '@type': 'Event',
-    name: meeting.title,
-    startDate: meeting.date,
-    organizer: { '@type': 'GovernmentOrganization', name: 'Government of Kano State' },
-  };
+  const councilCanonicalPath = `/council-meetings/${meeting.slug}`;
+  const breadcrumbData = breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Council Meetings', path: '/council-meetings' },
+    { name: toPlainText(meeting.title), path: councilCanonicalPath },
+  ]);
+  const councilDocLd = digitalDocumentSchema({
+    documentId: meeting.id,
+    name: toPlainText(meeting.title),
+    description: toPlainMetaDescription(meeting.description || meeting.title, 220),
+    canonicalPath: councilCanonicalPath,
+    datePublished: meeting.date,
+    dateModified: meeting.updated_at || meeting.created_at || null,
+    hasPdf: meta.hasPdf,
+    pdfByteSize: meta.byteSize,
+    sha256: meta.sha256,
+  });
 
   return (
     <div>
-      <JsonLd data={ldJson} />
+      <JsonLd data={breadcrumbData} />
+      <JsonLd data={councilDocLd} />
       <TrackPageVisit slug={`council-${meeting.slug}`} />
       <ViewIncrement table="council_meetings" itemId={meeting.id} />
 
@@ -131,7 +150,7 @@ export default async function CouncilMeetingDetailPage({ params }: { params: Pro
           <div className="min-w-0 lg:col-span-8">
             {featuredImage ? (
               <figure className="mb-10 overflow-hidden rounded-2xl border border-line bg-surface-muted">
-                <img src={featuredImage.url} alt={meeting.title} width={featuredImage.width} height={featuredImage.height} className="w-full object-cover" />
+                <img src={featuredImage.url} alt={meeting.title} width={featuredImage.width} height={featuredImage.height} className="w-full bg-surface-muted object-contain" />
               </figure>
             ) : null}
 
@@ -151,7 +170,7 @@ export default async function CouncilMeetingDetailPage({ params }: { params: Pro
                 <h2 id="cm-gallery-h" className="font-serif text-2xl font-semibold text-ink">Meeting Gallery</h2>
                 <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
                   {resolvedGallery.map((g) => (
-                    <img key={g.url} src={g.url} alt={meeting.title} width={g.width} height={g.height} className="aspect-[4/3] w-full rounded-xl object-cover border border-line" />
+                    <img key={g.url} src={g.url} alt={meeting.title} width={g.width} height={g.height} className="aspect-[4/3] w-full rounded-xl border border-line bg-surface-muted object-contain" />
                   ))}
                 </div>
               </section>

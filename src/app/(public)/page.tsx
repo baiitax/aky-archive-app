@@ -1,6 +1,10 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import type { Metadata } from 'next';
+import { buildPageMetadata } from '@/lib/seo/metadata';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { organizationSchema, websiteSchema } from '@/lib/seo/structured-data';
+import { SITE_DEFAULT_TITLE, SITE_META_DESCRIPTION, SOCIAL_OG_DESCRIPTION, SOCIAL_OG_TITLE } from '@/lib/seo/site-config';
 import { LuArrowRight, LuArrowUpRight, LuFileText, LuLandmark, LuRoute, LuHeartPulse, LuGraduationCap, LuBanknote, LuWheat, LuLeaf, LuFolderKanban } from 'react-icons/lu';
 import {
   getAllPublishedProjects,
@@ -12,7 +16,7 @@ import {
   resolveImages,
 } from '@/lib/data/public';
 import { getCouncilPdfMetaMap } from '@/lib/data/documents';
-import { HOME_CONTENT, SITE_META } from '@/lib/legacy-content/site';
+import { HOME_CONTENT } from '@/lib/legacy-content/site';
 import { HISTORICAL_BACKGROUND, ECONOMY_INVESTMENT, CULTURE_TOURISM } from '@/lib/legacy-content/kano-info';
 import { GOVERNOR_PROFILE_DATA } from '@/lib/legacy-content/governor';
 import { REPO_PHOTOS, KANO_CHAPTERS } from '@/lib/brand';
@@ -37,10 +41,14 @@ const SECTOR_ICON_MAP: Record<string, typeof LuRoute> = {
   environment: LuLeaf,
 };
 
-export const metadata: Metadata = {
-  title: SITE_META.title,
-  alternates: { canonical: '/' },
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: SITE_DEFAULT_TITLE,
+  socialTitle: SOCIAL_OG_TITLE,
+  socialDescription: SOCIAL_OG_DESCRIPTION,
+  description: SITE_META_DESCRIPTION,
+  path: '/',
+  absoluteTitle: true,
+});
 
 export default async function HomePage() {
   const [projects, news, press, council, ministries, gallery] = await Promise.all([
@@ -121,6 +129,8 @@ export default async function HomePage() {
 
   return (
     <div>
+      <JsonLd data={organizationSchema()} />
+      <JsonLd data={websiteSchema()} />
       <TrackPageVisit slug="Homepage" />
 
       {/* ================= OFFICIAL 16:9 HERO SLIDER (UNCROPPED ARTWORK + DOCKED BAR) ================= */}

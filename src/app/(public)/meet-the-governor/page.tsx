@@ -1,5 +1,8 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { buildPageMetadata } from '@/lib/seo/metadata';
+import { breadcrumbSchema } from '@/lib/seo/structured-data';
+import { JsonLd as SeoJsonLd } from '@/components/seo/JsonLd';
 import { LuArrowUpRight, LuCheck, LuCalendarDays, LuFolderKanban, LuImages } from 'react-icons/lu';
 import { getGovernorProfileViewData } from '@/lib/data/public';
 import { GOVERNOR_PROFILE_DATA, GOVERNOR_PRIORITIES } from '@/lib/legacy-content/governor';
@@ -10,11 +13,11 @@ import { TrackPageVisit } from '@/components/public/track-visit';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Meet the Governor',
-  description: 'Official biography and key priorities of H.E. Abba Kabir Yusuf, Executive Governor of Kano State.',
-  alternates: { canonical: '/meet-the-governor' },
-};
+  description: 'Official biography, mandate, and key development priorities of His Excellency Abba Kabir Yusuf, Executive Governor of Kano State.',
+  path: '/meet-the-governor',
+});
 
 function handleLabel(className: string, href: string): string {
   const c = className.toLowerCase();
@@ -42,6 +45,7 @@ export default async function MeetTheGovernorPage() {
 
   return (
     <div>
+      <SeoJsonLd data={breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Meet the Governor', path: '/meet-the-governor' }])} />
       <JsonLd data={ldJson} />
       <TrackPageVisit slug="meet-the-governor" />
 
@@ -94,7 +98,7 @@ export default async function MeetTheGovernorPage() {
                     alt={REPO_PHOTOS.governorPortrait.alt}
                     width={profile.imageWidth}
                     height={profile.imageHeight}
-                    className="aspect-[918/980] w-full object-cover object-top"
+                    className="aspect-[918/980] w-full bg-surface-muted object-contain"
                   />
                 ) : (
                   <div className="flex aspect-square items-center justify-center p-8 text-center font-serif text-2xl text-muted">
@@ -146,7 +150,7 @@ export default async function MeetTheGovernorPage() {
                 alt={REPO_PHOTOS.governorParade.alt}
                 width={REPO_PHOTOS.governorParade.width}
                 height={REPO_PHOTOS.governorParade.height}
-                className="aspect-[4/3] w-full object-cover"
+                className="aspect-[4/3] w-full bg-surface-muted object-contain"
               />
               <figcaption className="bg-surface px-5 py-4 text-xs leading-relaxed text-muted">
                 {REPO_PHOTOS.governorParade.caption}

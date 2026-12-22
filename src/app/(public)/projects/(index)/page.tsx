@@ -1,4 +1,7 @@
 import type { Metadata } from 'next';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { breadcrumbSchema } from '@/lib/seo/structured-data';
+import { buildPageMetadata } from '@/lib/seo/metadata';
 import { getAllPublishedProjects, resolveImages } from '@/lib/data/public';
 import { plainTextSnippet } from '@/lib/text';
 import { TrackPageVisit } from '@/components/public/track-visit';
@@ -9,11 +12,11 @@ import { defaultHeaderArtwork, existingPublicImage } from '@/lib/server/asset-pr
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Projects',
-  description: 'Explore published projects across Kano State by ministry, category, and status.',
-  alternates: { canonical: '/projects' },
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Government Project Tracker',
+  description: 'Browse documented Kano State Government projects by ministry, sector, and progress status in the official project tracker of Governor Abba Kabir Yusuf’s administration.',
+  path: '/projects',
+});
 
 function s(v: string | string[] | undefined): string {
   return Array.isArray(v) ? v[0] ?? '' : v ?? '';
@@ -88,6 +91,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
   return (
     <div>
       <TrackPageVisit slug="project-tracker" />
+      <JsonLd data={breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Government Projects', path: '/projects' }])} />
       <ProjectsPageHeader
         key={`projects-header-${initialQs}`}
         initialSearch={initialQs}

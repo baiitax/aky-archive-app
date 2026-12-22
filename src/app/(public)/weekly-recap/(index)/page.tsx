@@ -1,5 +1,8 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { breadcrumbSchema } from '@/lib/seo/structured-data';
+import { buildPageMetadata } from '@/lib/seo/metadata';
 import { LuSearch, LuCalendarRange, LuChevronLeft, LuChevronRight, LuFileText, LuArrowUpRight, LuNotebookText } from 'react-icons/lu';
 import { getWeeklyRecapData, getWeeklyRecapsInRange } from '@/lib/data/public';
 import { BRAND } from '@/lib/brand';
@@ -14,11 +17,11 @@ import { defaultHeaderArtwork } from '@/lib/server/asset-presence';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Weekly Recap',
-  description: 'Weekly digest of official council meetings, visitations, and press releases from the Kano State archive.',
-  alternates: { canonical: '/weekly-recap' },
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Weekly Governance Recap',
+  description: 'Weekly recaps of Executive Council meetings, Governor visitations, and official press releases issued by Kano State Government.',
+  path: '/weekly-recap',
+});
 
 function firstStr(v: string | string[] | undefined): string {
   return Array.isArray(v) ? v[0] ?? '' : v ?? '';
@@ -56,6 +59,7 @@ export default async function WeeklyRecapPage({ searchParams }: { searchParams: 
   return (
     <div>
       <TrackPageVisit slug="weekly-recap" />
+      <JsonLd data={breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Weekly Recap', path: '/weekly-recap' }])} />
 
       {/* Printable official brief (visible on paper/print only) */}
       <div className="print-brief">
@@ -114,7 +118,7 @@ export default async function WeeklyRecapPage({ searchParams }: { searchParams: 
         {/* Week selector & search */}
         <div className="mt-0 flex flex-col justify-between gap-4 rounded-2xl border border-line bg-surface p-4 sm:flex-row sm:items-center sm:p-5 no-print">
           <div className="flex items-center justify-between gap-3 sm:justify-start">
-            <Link href={`/weekly-recap?date=${prevDate}`} className="btn-secondary !min-h-[42px] !px-3" aria-label="Previous week">
+            <Link href={`/weekly-recap?date=${prevDate}`} className="btn-secondary !min-h-[44px] !min-w-[44px] !px-3" aria-label="Previous week">
               <LuChevronLeft className="h-4 w-4" />
             </Link>
             <div className="flex min-w-[220px] flex-col items-center text-center sm:min-w-[260px]">
@@ -123,7 +127,7 @@ export default async function WeeklyRecapPage({ searchParams }: { searchParams: 
                 {formatShortDate(start)} – {formatShortDate(end)}
               </span>
             </div>
-            <Link href={`/weekly-recap?date=${nextDate}`} className="btn-secondary !min-h-[42px] !px-3" aria-label="Next week">
+            <Link href={`/weekly-recap?date=${nextDate}`} className="btn-secondary !min-h-[44px] !min-w-[44px] !px-3" aria-label="Next week">
               <LuChevronRight className="h-4 w-4" />
             </Link>
           </div>

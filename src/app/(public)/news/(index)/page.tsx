@@ -1,5 +1,8 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { breadcrumbSchema } from '@/lib/seo/structured-data';
+import { buildPageMetadata } from '@/lib/seo/metadata';
 import { LuSearch, LuNewspaper, LuEye, LuArrowUpRight, LuChevronLeft, LuChevronRight } from 'react-icons/lu';
 import { getNewsPageData } from '@/lib/data/public';
 import { formatLongDate, formatShortDate, plainTextSnippet } from '@/lib/text';
@@ -10,11 +13,11 @@ import { defaultHeaderArtwork } from '@/lib/server/asset-presence';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'News',
-  description: 'Official news and announcements from the Kano State Government archive.',
-  alternates: { canonical: '/news' },
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Official News & Dispatches',
+  description: 'Official news, announcements, and field dispatches from the Government of Kano State under Governor Abba Kabir Yusuf, preserved in the AKY Archive.',
+  path: '/news',
+});
 
 function firstStr(v: string | string[] | undefined): string {
   return Array.isArray(v) ? v[0] ?? '' : v ?? '';
@@ -42,6 +45,7 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
   return (
     <>
       <TrackPageVisit slug="news" />
+      <JsonLd data={breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'News', path: '/news' }])} />
 
       <ExecutivePageHeader
         eyebrow={category || 'News'}
@@ -119,7 +123,7 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
                         alt={n.title}
                         width={image.width}
                         height={image.height}
-                        className={`w-full object-cover transition-transform duration-500 group-hover:scale-[1.02] ${isLead ? 'aspect-[16/9]' : 'aspect-[16/8]'}`}
+                        className={`w-full object-contain transition-transform duration-500 group-hover:scale-[1.02] ${isLead ? 'aspect-[16/9]' : 'aspect-[16/8]'}`}
                       />
                     </Link>
                   ) : (

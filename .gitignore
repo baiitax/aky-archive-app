@@ -7,8 +7,7 @@
 tsconfig.tsbuildinfo
 
 # Environment files (never commit secrets; only .env.example is tracked)
-.env
-.env.*
+.env*
 !.env.example
 
 # Raw SQL dumps / database backups (never expose in public/)
@@ -26,3 +25,6 @@ npm-debug.log*
 
 # Local verification artifacts
 /verification-report.json
+
+# Temporary legacy clones for SQL migration
+.tmp/

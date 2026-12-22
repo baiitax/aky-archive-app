@@ -5,7 +5,11 @@ import { LuChevronRight, LuEye, LuHeart, LuArrowLeft, LuHistory } from 'react-ic
 import { getNewsDetailData, getAllPublishedNews } from '@/lib/data/public';
 import { formatLongDate, formatShortDate, plainTextSnippet } from '@/lib/text';
 import { Eyebrow } from '@/components/ui/display';
-import { SafeRichHtml, JsonLd } from '@/components/public/safe-rich-html';
+import { SafeRichHtml } from '@/components/public/safe-rich-html';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { buildPageMetadata, isSocialSafeJpegOrPng, notFoundSeoMetadata, toPlainMetaDescription, toPlainText } from '@/lib/seo/metadata';
+import { breadcrumbSchema, newsArticleSchema } from '@/lib/seo/structured-data';
+import { SITE_PUBLISHER_ORG_NAME } from '@/lib/seo/site-config';
 import { ReadingRoomFrame } from '@/components/public/reading-room';
 import { CommentsSection } from '@/components/public/comments-section';
 import { ViewIncrement } from '@/components/public/view-increment';
@@ -16,21 +20,24 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const data = await getNewsDetailData(slug);
-  if (!data?.article) return { title: 'News Article Not Found' };
+  if (!data?.article) return notFoundSeoMetadata();
   const a = data.article;
-  const desc = plainTextSnippet(a.content, 160) || 'Official news from the AKY Archive.';
-  return {
+  const desc =
+    toPlainMetaDescription(a.excerpt || a.content || a.title, 158) ||
+    'Official news dispatch from the Government of Kano State in the AKY Archive.';
+  const publishedTime = a.published_at || a.created_at;
+  return buildPageMetadata({
     title: a.title,
     description: desc,
-    alternates: { canonical: `/news/${a.slug}` },
-    openGraph: {
-      type: 'article',
-      title: a.title,
-      description: desc,
-      publishedTime: a.published_at || a.created_at,
-      images: data.image ? [{ url: data.image.url, width: data.image.width, height: data.image.height }] : undefined,
-    },
-  };
+    path: `/news/${a.slug}`,
+    ogType: 'article',
+    publishedTime,
+    modifiedTime: a.updated_at || publishedTime,
+    authors: [toPlainText(a.author_name) || SITE_PUBLISHER_ORG_NAME],
+    coverImages: data.image
+      ? [{ url: data.image.url, width: data.image.width, height: data.image.height, alt: a.title }]
+      : undefined,
+  });
 }
 
 export default async function NewsDetailPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -43,18 +50,28 @@ export default async function NewsDetailPage({ params }: { params: Promise<{ slu
   const relatedNews = allNews.filter((n) => n.id !== article.id).slice(0, 4);
 
   const dateIso = article.published_at || article.created_at;
-  const ldJson: Record<string, unknown> = {
-    '@context': 'https://schema.org',
-    '@type': 'NewsArticle',
-    headline: article.title,
-    datePublished: dateIso,
-    dateModified: article.updated_at || dateIso,
-    publisher: { '@type': 'GovernmentOrganization', name: 'Government of Kano State' },
-  };
+  const newsCanonicalPath = `/news/${article.slug}`;
+  const newsLdImages = image && isSocialSafeJpegOrPng(image.url) ? [image.url] : [];
+  const breadcrumbData = breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'News', path: '/news' },
+    { name: toPlainText(article.title), path: newsCanonicalPath },
+  ]);
+  const articleLd = newsArticleSchema({
+    headline: toPlainText(article.title),
+    description: toPlainMetaDescription(article.excerpt || article.content || article.title, 220),
+    canonicalPath: newsCanonicalPath,
+    publishedTime: article.published_at || article.created_at || dateIso,
+    modifiedTime: article.updated_at || dateIso,
+    authorName: toPlainText(article.author_name) || SITE_PUBLISHER_ORG_NAME,
+    category: article.category,
+    imageUrls: newsLdImages,
+  });
 
   return (
     <div>
-      <JsonLd data={ldJson} />
+      <JsonLd data={breadcrumbData} />
+      <JsonLd data={articleLd} />
       <TrackPageVisit slug={`news-${article.slug}`} />
       <ViewIncrement table="news_articles" itemId={article.id} />
 
@@ -89,7 +106,7 @@ export default async function NewsDetailPage({ params }: { params: Promise<{ slu
           <article className="min-w-0 lg:col-span-8">
             {image ? (
               <figure className="mb-10 overflow-hidden rounded-2xl border border-line bg-surface-muted">
-                <img src={image.url} alt={article.title} width={image.width} height={image.height} className="w-full object-cover" />
+                <img src={image.url} alt={article.title} width={image.width} height={image.height} className="w-full bg-surface-muted object-contain" />
               </figure>
             ) : null}
 

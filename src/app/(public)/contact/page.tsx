@@ -1,4 +1,7 @@
 import type { Metadata } from 'next';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { breadcrumbSchema } from '@/lib/seo/structured-data';
+import { buildPageMetadata } from '@/lib/seo/metadata';
 import { LuMapPin, LuMail, LuPhone, LuClock } from 'react-icons/lu';
 import { CONTACT_CONTENT } from '@/lib/legacy-content/site';
 import { TrackPageVisit } from '@/components/public/track-visit';
@@ -8,11 +11,11 @@ import { ContactForm } from '@/components/public/contact-form';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Contact',
-  description: 'Contact the Office of the Governor of Kano State / the AKY Archive.',
-  alternates: { canonical: '/contact' },
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Citizen Feedback & Official Contact',
+  description: 'Contact the Office of the Executive Governor of Kano State and the AKY Archive through official channels or submit verified citizen feedback.',
+  path: '/contact',
+});
 
 const CARD_ICONS = [LuMapPin, LuMail, LuPhone, LuClock];
 
@@ -20,6 +23,7 @@ export default function ContactPage() {
   return (
     <div>
       <TrackPageVisit slug={CONTACT_CONTENT.visitSlug} />
+      <JsonLd data={breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Contact', path: '/contact' }])} />
 
       <ExecutivePageHeader
         eyebrow="Citizen Engagement"

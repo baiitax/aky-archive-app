@@ -1,5 +1,8 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { breadcrumbSchema } from '@/lib/seo/structured-data';
+import { buildPageMetadata } from '@/lib/seo/metadata';
 import { getRoutineEvents } from '@/lib/data/public';
 import { EmptyArchiveState } from '@/components/ui/display';
 import { TrackPageVisit } from '@/components/public/track-visit';
@@ -10,11 +13,11 @@ import { todayIsoUtc } from '@/lib/text';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Governor’s Routine',
-  description: 'Published daily schedule and official engagements of the Governor of Kano State.',
-  alternates: { canonical: '/governors-routine' },
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: "Governor's Official Routine & Schedule",
+  description: 'Published official schedule and engagements of Governor Abba Kabir Yusuf, organized in an accessible calendar archive maintained by AKY Archive.',
+  path: '/governors-routine',
+});
 
 function firstStr(v: string | string[] | undefined): string {
   return Array.isArray(v) ? v[0] ?? '' : v ?? '';
@@ -40,6 +43,7 @@ export default async function GovernorsRoutinePage({ searchParams }: { searchPar
   return (
     <>
       <TrackPageVisit slug="governors-routine" />
+      <JsonLd data={breadcrumbSchema([{ name: 'Home', path: '/' }, { name: "Governor's Routine", path: '/governors-routine' }])} />
 
       <ExecutivePageHeader
         eyebrow="Official Schedule"

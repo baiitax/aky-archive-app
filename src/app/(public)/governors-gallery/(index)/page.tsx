@@ -1,4 +1,7 @@
 import type { Metadata } from 'next';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { breadcrumbSchema } from '@/lib/seo/structured-data';
+import { buildPageMetadata } from '@/lib/seo/metadata';
 import { getGalleryAllMuseumItems } from '@/lib/data/public';
 import { TrackPageVisit } from '@/components/public/track-visit';
 import ExecutivePageHeader from '@/components/public/ExecutivePageHeader';
@@ -7,11 +10,11 @@ import { GalleryMuseum } from '@/components/public/gallery-museum';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Governor’s Gallery',
-  description: 'Photographic records and archival plates from the Office of the Governor, Kano State.',
-  alternates: { canonical: '/governors-gallery' },
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Official Photographic Archive',
+  description: 'Photographic records of official state functions, inspections, and engagements of the Governor of Kano State in the curated AKY Archive gallery.',
+  path: '/governors-gallery',
+});
 
 export default async function GovernorsGalleryPage() {
   const items = await getGalleryAllMuseumItems();
@@ -19,6 +22,7 @@ export default async function GovernorsGalleryPage() {
   return (
     <>
       <TrackPageVisit slug="governors-gallery" />
+      <JsonLd data={breadcrumbSchema([{ name: 'Home', path: '/' }, { name: "Governor's Gallery", path: '/governors-gallery' }])} />
 
       <ExecutivePageHeader
         eyebrow="Museum Collection"

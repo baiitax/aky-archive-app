@@ -1,19 +1,23 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { LuFilm, LuSearch, LuPlay, LuChevronLeft, LuChevronRight } from 'react-icons/lu';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { breadcrumbSchema } from '@/lib/seo/structured-data';
+import { buildPageMetadata } from '@/lib/seo/metadata';
+import { LuFilm, LuSearch, LuChevronLeft, LuChevronRight } from 'react-icons/lu';
 import { getVideosData } from '@/lib/data/public';
 import { formatShortDate, getYoutubeEmbedUrl, plainTextSnippet } from '@/lib/text';
 import { TrackPageVisit } from '@/components/public/track-visit';
 import ExecutivePageHeader from '@/components/public/ExecutivePageHeader';
+import { EmptyArchiveState } from '@/components/ui/display';
 import { defaultHeaderArtwork } from '@/lib/server/asset-presence';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Video Cinema',
-  description: 'Official video archive of the Government of Kano State.',
-  alternates: { canonical: '/video-gallery' },
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Official Video Archive',
+  description: 'Official video records of state ceremonies, executive engagements, and public addresses of Kano State Government under Governor Abba Kabir Yusuf.',
+  path: '/video-gallery',
+});
 
 function firstStr(v: string | string[] | undefined): string {
   return Array.isArray(v) ? v[0] ?? '' : v ?? '';
@@ -55,14 +59,15 @@ export default async function VideoGalleryPage({ searchParams }: { searchParams:
   };
 
   return (
-    <div className="theater-dark bg-canvas text-ink">
+    <div>
       <TrackPageVisit slug="video-gallery" />
+      <JsonLd data={breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Video Archive', path: '/video-gallery' }])} />
 
       <ExecutivePageHeader
-        eyebrow="The Screening Room · Always Dark"
-        title="Video Cinema"
-        description="Official filmed addresses, ceremonies, and documentaries from the Kano State archive. Streaming is enabled only for verified video files — demo footage is never substituted."
-        breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Video Cinema' }]}
+        eyebrow="Media · Official Video Archive"
+        title="Official Video Archive"
+        description="Official filmed addresses, ceremonies, and public engagements from the Kano State archive. Video playback is enabled only for verified video files — placeholder footage is never substituted."
+        breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Official Video Archive' }]}
         count={all.length}
         countLabel={all.length === 1 ? 'archived film' : 'archived films'}
         backgroundImage={defaultHeaderArtwork()}
@@ -77,11 +82,11 @@ export default async function VideoGalleryPage({ searchParams }: { searchParams:
             name="q"
             defaultValue={q}
             placeholder="Search films by title or subject…"
-            className="field-input !border-line-strong !bg-surface !text-ink placeholder:text-muted"
+            className="field-input"
           />
           <button
             type="submit"
-            className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-lg bg-[#C49B47] px-4 text-xs font-bold text-[#090D16] hover:bg-[#d4ab57]"
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-lg bg-[#0B4D32] px-4 text-xs font-bold text-white hover:bg-[#083A25]"
           >
             <LuSearch className="h-4 w-4" /> Search
           </button>
@@ -89,42 +94,28 @@ export default async function VideoGalleryPage({ searchParams }: { searchParams:
 
         {/* Programme strip */}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-muted">
-          <span className="uppercase tracking-[0.16em] text-brass">Now Showing · Archive Programme</span>
+          <span className="uppercase tracking-[0.16em] text-brand">Official Video Programme</span>
           <span className="tabular">{filtered.length} {filtered.length === 1 ? 'film' : 'films'} in catalogue</span>
         </div>
 
         {items.length === 0 ? (
-          <div className="mt-10 rounded-3xl border border-line bg-surface p-6 sm:p-12">
-            {/* Screening-room stage curtain motif — pure CSS, honest, zero fake stock video */}
-            <div
-              className="relative flex min-h-[300px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-line px-6 text-center sm:min-h-[360px]"
-              style={{
-                background:
-                  'radial-gradient(ellipse at 50% 38%, rgba(196,155,71,0.13), rgba(9,13,22,0.96) 68%), repeating-linear-gradient(90deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 12px, transparent 12px, transparent 32px), #0C1220',
-              }}
-            >
-              <div className="flex h-20 w-20 items-center justify-center rounded-full border border-brass/40 bg-[#090D16]/80 text-brass shadow-2xl">
-                <LuPlay className="ml-1 h-8 w-8" aria-hidden="true" />
-              </div>
-              <p className="mt-7 font-mono text-xs font-semibold uppercase tracking-[0.22em] text-brass">Cinema Status</p>
-              <h2 className="mt-3 font-serif text-3xl font-medium text-ink sm:text-4xl">
-                {filtered.length === 0 && all.length > 0 ? 'No films match your search' : '0 videos'}
-              </h2>
-              <p className="mt-4 max-w-lg text-sm leading-relaxed text-muted-strong sm:text-base">
-                {all.length > 0
-                  ? 'Try another keyword or clear the current search to view all programmes in the archive.'
-                  : 'The screening room is programmed and ready. Official video programmes will be screened here as soon as verified films are published to the archive.'}
-              </p>
-              {all.length > 0 && q ? (
-                <Link href="/video-gallery" className="mt-8 inline-flex min-h-[44px] items-center rounded-lg border border-brass px-5 text-xs font-semibold text-brass hover:bg-brass hover:text-[#090D16]">
-                  Clear search
-                </Link>
-              ) : (
-                <Link href="/governors-gallery" className="mt-8 inline-flex min-h-[44px] items-center rounded-lg border border-line-strong bg-surface px-5 text-xs font-semibold text-ink hover:border-brass">
-                  Visit the Photography Gallery
-                </Link>
-              )}
-            </div>
+          <div className="mt-10">
+            <EmptyArchiveState
+              icon={<LuFilm className="h-6 w-6" />}
+              title={all.length > 0 ? 'No videos match your search' : 'No videos published yet'}
+              description={
+                all.length > 0
+                  ? 'Try clearing your search term to view all published videos in the archive.'
+                  : 'There are currently 0 published video records in the official archive. Verified video records will appear here once published by the archive team.'
+              }
+              action={
+                all.length > 0 && q ? (
+                  <Link href="/video-gallery" className="btn-primary">Clear search</Link>
+                ) : (
+                  <Link href="/governors-gallery" className="btn-secondary">Visit the Photography Gallery</Link>
+                )
+              }
+            />
           </div>
         ) : (
           <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-3">
@@ -186,7 +177,6 @@ export default async function VideoGalleryPage({ searchParams }: { searchParams:
           </nav>
         ) : null}
 
-        {/* Hidden reference EmptyArchiveState import guard not needed — remove unused import at lint time */}
       </div>
     </div>
   );

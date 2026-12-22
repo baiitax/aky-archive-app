@@ -88,7 +88,7 @@ export function ReadingRoomFrame({
   return (
     <div className="relative">
       {/* Top reading progress hairline */}
-      <div className="sticky top-0 z-30 h-[3px] w-full bg-transparent no-print" aria-hidden="true">
+      <div data-reading-progress className="sticky top-0 z-30 h-[3px] w-full bg-transparent no-print" aria-hidden="true">
         <motion.div
           className="h-full origin-left bg-[#0B4D32]"
           style={{ scaleX: smoothProgress }}
@@ -98,7 +98,7 @@ export function ReadingRoomFrame({
       <div className={`mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-10 px-4 pb-20 pt-8 sm:px-6 lg:grid-cols-12 lg:px-10 ${aside ? '' : ''}`}>
         {/* Main Reading Room */}
         <article ref={articleRef} className={`min-w-0 ${aside ? 'lg:col-span-8 xl:col-span-8' : 'lg:col-span-12 xl:col-span-12'}`}>
-          <div className={aside ? 'mx-auto max-w-[74ch]' : 'mx-auto max-w-[68ch]'}>
+          <div className={aside ? 'mx-auto max-w-[67ch]' : 'mx-auto max-w-[67ch]'}>
             {/* Official Copy metadata header */}
             <div className="mb-8 rounded-2xl border border-line bg-surface p-4 sm:p-5 no-print">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -119,7 +119,7 @@ export function ReadingRoomFrame({
                       type="button"
                       onClick={() => setFontStep((s) => Math.max(0, s - 1))}
                       disabled={fontStep === 0}
-                      className="inline-flex h-9 items-center gap-0.5 rounded-l-lg px-2.5 font-serif text-sm font-semibold text-ink hover:bg-surface disabled:opacity-40"
+                      className="inline-flex h-11 items-center gap-0.5 rounded-l-lg px-2.5 font-serif text-sm font-semibold text-ink hover:bg-surface disabled:opacity-40"
                       aria-label="Decrease text size"
                       title="A-"
                     >
@@ -128,7 +128,7 @@ export function ReadingRoomFrame({
                     <button
                       type="button"
                       onClick={() => setFontStep(1)}
-                      className="h-9 border-x border-line px-2 font-mono text-[11px] text-muted hover:bg-surface"
+                      className="h-11 min-w-[44px] border-x border-line px-2 font-mono text-[11px] text-muted hover:bg-surface"
                       aria-label="Reset text size"
                     >
                       {Math.round(progressScale * 100)}%
@@ -137,20 +137,20 @@ export function ReadingRoomFrame({
                       type="button"
                       onClick={() => setFontStep((s) => Math.min(2, s + 1))}
                       disabled={fontStep === 2}
-                      className="inline-flex h-9 items-center gap-0.5 rounded-r-lg px-2.5 font-serif text-base font-semibold text-ink hover:bg-surface disabled:opacity-40"
+                      className="inline-flex h-11 items-center gap-0.5 rounded-r-lg px-2.5 font-serif text-base font-semibold text-ink hover:bg-surface disabled:opacity-40"
                       aria-label="Increase text size"
                       title="A+"
                     >
                       A<LuPlus className="h-3 w-3" />
                     </button>
                   </div>
-                  <button type="button" onClick={copyCitation} className="btn-secondary !min-h-[38px] !px-3 !py-1.5 text-xs">
+                  <button type="button" onClick={copyCitation} className="btn-secondary !min-h-[44px] !px-3 !py-1.5 text-xs">
                     <LuCopy className="h-3.5 w-3.5" /> Copy Citation
                   </button>
-                  <button type="button" onClick={() => window.print()} className="btn-primary !min-h-[38px] !px-3 !py-1.5 text-xs">
+                  <button type="button" onClick={() => window.print()} className="btn-primary !min-h-[44px] !px-3 !py-1.5 text-xs">
                     <LuPrinter className="h-3.5 w-3.5" /> Print Official Copy
                   </button>
-                  <button type="button" onClick={share} className="btn-ghost !min-h-[38px] !w-9 !p-0" aria-label="Share this record" title="Share">
+                  <button type="button" onClick={share} className="btn-ghost !min-h-[44px] !min-w-[44px] !p-0" aria-label="Share this record" title="Share">
                     <LuShare2 className="h-4 w-4" />
                   </button>
                 </div>

@@ -3,11 +3,14 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { LuChevronRight, LuArrowLeft, LuMapPin, LuCalendar } from 'react-icons/lu';
 import { getVisitationByParam } from '@/lib/data/public';
-import { formatLongDate, plainTextSnippet } from '@/lib/text';
+import { formatLongDate } from '@/lib/text';
 import { Eyebrow } from '@/components/ui/display';
 import { SafeRichHtml } from '@/components/public/safe-rich-html';
 import { ViewIncrement } from '@/components/public/view-increment';
 import { TrackPageVisit } from '@/components/public/track-visit';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { buildPageMetadata, notFoundSeoMetadata, toPlainMetaDescription, toPlainText } from '@/lib/seo/metadata';
+import { breadcrumbSchema } from '@/lib/seo/structured-data';
 import { RecordActions } from '@/components/public/record-actions';
 
 export const dynamic = 'force-dynamic';
@@ -15,13 +18,19 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const data = await getVisitationByParam(slug);
-  if (!data) return { title: 'Visitation Not Found' };
+  if (!data) return notFoundSeoMetadata();
   const v = data.visitation;
-  return {
+  const desc =
+    toPlainMetaDescription(v.description || v.title, 158) ||
+    `Governor's visitation record on ${formatLongDate(v.visitation_date)}${v.location ? ` at ${v.location}` : ''}.`;
+  return buildPageMetadata({
     title: v.title,
-    description: plainTextSnippet(v.description, 160) || `Governor's visitation record on ${formatLongDate(v.visitation_date)}.`,
-    alternates: { canonical: `/governor-visitations/${v.slug}` },
-  };
+    description: desc,
+    path: `/governor-visitations/${v.slug}`,
+    coverImages: data.galleryImages.length > 0
+      ? data.galleryImages.slice(0, 1).map((g) => ({ url: g.url, width: g.width, height: g.height, alt: v.title }))
+      : undefined,
+  });
 }
 
 export default async function VisitationDetailPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -33,6 +42,7 @@ export default async function VisitationDetailPage({ params }: { params: Promise
 
   return (
     <div className="shell py-10 sm:py-16">
+      <JsonLd data={breadcrumbSchema([{ name: 'Home', path: '/' }, { name: "Governor's Visitations", path: '/governor-visitations' }, { name: toPlainText(v.title), path: `/governor-visitations/${v.slug}` }])} />
       <TrackPageVisit slug={`visitation-${v.slug}`} />
       <ViewIncrement table="governor_visitations" itemId={v.id} />
 
@@ -63,7 +73,7 @@ export default async function VisitationDetailPage({ params }: { params: Promise
       {galleryImages.length > 0 ? (
         <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2">
           {galleryImages.map((g) => (
-            <img key={g.url} src={g.url} alt={v.title} width={g.width} height={g.height} className="w-full rounded-2xl border border-line object-cover" />
+            <img key={g.url} src={g.url} alt={v.title} width={g.width} height={g.height} className="w-full rounded-2xl border border-line bg-surface-muted object-contain" />
           ))}
         </div>
       ) : null}

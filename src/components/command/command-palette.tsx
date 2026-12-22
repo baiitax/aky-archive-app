@@ -260,7 +260,7 @@ function CommandPaletteDialog() {
               <kbd className="hidden sm:inline-flex items-center rounded-md border border-line-strong bg-surface-muted px-2 py-1 font-mono text-[10px] text-muted-strong">
                 ESC
               </kbd>
-              <Dialog.Close className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-surface-muted hover:text-ink" aria-label="Close command menu">
+              <Dialog.Close className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-surface-muted hover:text-ink" aria-label="Close command menu">
                 ✕
               </Dialog.Close>
             </div>
@@ -343,7 +343,7 @@ function CommandPaletteDialog() {
                       key={`recent-${term}`}
                       value={`recent-item-${term}`}
                       onSelect={() => submitSearch(term)}
-                      className="cmdk-item flex min-h-[40px] cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted aria-selected:bg-brand-tint aria-selected:text-ink"
+                      className="cmdk-item flex min-h-[44px] cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted aria-selected:bg-brand-tint aria-selected:text-ink"
                     >
                       <LuClock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span className="truncate">{term}</span>

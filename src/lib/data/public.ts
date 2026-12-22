@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { cache } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import snapshotJson from '@/data/legacy-snapshot.json';
 import { getServerSupabaseClient } from '@/lib/supabase/server';
@@ -119,7 +120,7 @@ async function fromSupabase<T>(fn: (sb: SupabaseClient) => PromiseLike<{ data: T
   }
 }
 
-export async function getAllPublishedProjects(): Promise<ProjectView[]> {
+async function getAllPublishedProjectsUncached(): Promise<ProjectView[]> {
   const rows = await fromSupabase<Row[]>((sb) =>
     sb.from('projects').select('*').eq('content_status', 'published').is('deleted_at', null).order('legacy_id', { ascending: true }).limit(5000)
   );
@@ -127,7 +128,9 @@ export async function getAllPublishedProjects(): Promise<ProjectView[]> {
   return snapRows<Row>('projects').filter((r) => s(r.content_status || 'published') === 'published' && !r.deleted_at).map(toProject);
 }
 
-export async function getAllPublishedNews(): Promise<NewsView[]> {
+export const getAllPublishedProjects = cache(getAllPublishedProjectsUncached);
+
+async function getAllPublishedNewsUncached(): Promise<NewsView[]> {
   const rows = await fromSupabase<Row[]>((sb) =>
     sb.from('news_articles').select('*').eq('content_status', 'published').eq('status', 'published').is('deleted_at', null).order('published_at', { ascending: false }).limit(5000)
   );
@@ -135,7 +138,9 @@ export async function getAllPublishedNews(): Promise<NewsView[]> {
   return snapRows<Row>('news_articles').filter((r) => s(r.content_status || 'published') === 'published' && s(r.status || 'published') === 'published' && !r.deleted_at).map(toNews);
 }
 
-export async function getAllPublishedPress(): Promise<PressReleaseView[]> {
+export const getAllPublishedNews = cache(getAllPublishedNewsUncached);
+
+async function getAllPublishedPressUncached(): Promise<PressReleaseView[]> {
   const rows = await fromSupabase<Row[]>((sb) =>
     sb.from('press_releases').select('*').eq('content_status', 'published').is('deleted_at', null).order('release_date', { ascending: false }).limit(5000)
   );
@@ -143,7 +148,9 @@ export async function getAllPublishedPress(): Promise<PressReleaseView[]> {
   return snapRows<Row>('press_releases').filter((r) => s(r.content_status || 'published') === 'published' && !r.deleted_at).map(toPress);
 }
 
-export async function getAllPublishedCouncil(): Promise<CouncilMeetingView[]> {
+export const getAllPublishedPress = cache(getAllPublishedPressUncached);
+
+async function getAllPublishedCouncilUncached(): Promise<CouncilMeetingView[]> {
   const rows = await fromSupabase<Row[]>((sb) =>
     sb.from('council_meetings').select('*').eq('content_status', 'published').is('deleted_at', null).order('date', { ascending: false }).limit(5000)
   );
@@ -151,13 +158,17 @@ export async function getAllPublishedCouncil(): Promise<CouncilMeetingView[]> {
   return snapRows<Row>('council_meetings').filter((r) => s(r.content_status || 'published') === 'published' && !r.deleted_at).map(toCouncil);
 }
 
-export async function getAllPublishedVisitations(): Promise<VisitationView[]> {
+export const getAllPublishedCouncil = cache(getAllPublishedCouncilUncached);
+
+async function getAllPublishedVisitationsUncached(): Promise<VisitationView[]> {
   const rows = await fromSupabase<Row[]>((sb) =>
     sb.from('governor_visitations').select('*').eq('content_status', 'published').is('deleted_at', null).order('visitation_date', { ascending: false }).limit(5000)
   );
   if (rows !== null) return rows.map(toVisitation);
   return snapRows<Row>('governor_visitations').filter((r) => s(r.content_status || 'published') === 'published' && !r.deleted_at).map(toVisitation);
 }
+
+export const getAllPublishedVisitations = cache(getAllPublishedVisitationsUncached);
 
 // ---------------- Media resolution ----------------
 
@@ -402,7 +413,7 @@ export interface ProjectTimelineItem {
   updateId?: string;
 }
 
-export async function getProjectUpdatesAll(): Promise<{ id: string; project_id: string; title: string; description: string | null; update_date: string }[]> {
+async function getProjectUpdatesAllUncached(): Promise<{ id: string; project_id: string; title: string; description: string | null; update_date: string }[]> {
   const rows = await fromSupabase<Row[]>((sb) =>
     sb.from('project_updates').select('id, project_id, title, description, update_date').eq('content_status', 'published').is('deleted_at', null).order('update_date', { ascending: false }).limit(5000)
   );
@@ -414,7 +425,9 @@ export async function getProjectUpdatesAll(): Promise<{ id: string; project_id: 
   return [];
 }
 
-export async function getProjectByParam(param: string) {
+export const getProjectUpdatesAll = cache(getProjectUpdatesAllUncached);
+
+async function getProjectByParamUncached(param: string) {
   const all = await getAllPublishedProjects();
   const isNumeric = /^\d+$/.test(param);
   const project = all.find((p) => p.slug === param) ?? (isNumeric ? all.find((p) => p.legacy_id === Number(param)) : undefined) ?? null;
@@ -456,6 +469,8 @@ export async function getProjectByParam(param: string) {
 
   return { project, timeline, mainImage: resolvedMain, galleryImages: galleryImages.filter(Boolean) as ResolvedImage[], nowMs: Date.now() };
 }
+
+export const getProjectByParam = cache(getProjectByParamUncached);
 
 export async function resolveImagesFromGalleryJson(jsonText: string | null | undefined): Promise<(ResolvedImage | null)[]> {
   const { parseJsonStringArray } = await import('@/lib/text');
@@ -537,7 +552,7 @@ export async function getNewsPageData(params: { search?: string; category?: stri
   };
 }
 
-export async function getNewsDetailData(param: string) {
+async function getNewsDetailDataUncached(param: string) {
   const all = await getAllPublishedNews();
   const isNum = /^\d+$/.test(param);
   const article = all.find((a) => a.slug === param) ?? (isNum ? all.find((a) => a.legacy_id === Number(param)) : undefined) ?? null;
@@ -558,6 +573,8 @@ export async function getNewsDetailData(param: string) {
 
   return { article, image, sidebarCategories, sidebarMilestones, comments };
 }
+
+export const getNewsDetailData = cache(getNewsDetailDataUncached);
 
 // ---------------- Press releases ----------------
 
@@ -587,7 +604,7 @@ export async function getPressReleasesData(params: { search?: string; page?: num
   };
 }
 
-export async function getPressReleaseByParam(param: string) {
+async function getPressReleaseByParamUncached(param: string) {
   const all = await getAllPublishedPress();
   const isNum = /^\d+$/.test(param);
   const press = all.find((p) => p.slug === param) ?? (isNum ? all.find((p) => p.legacy_id === Number(param)) : undefined) ?? null;
@@ -595,6 +612,8 @@ export async function getPressReleaseByParam(param: string) {
   const image = await resolveSingleImage(press.featured_image);
   return { press, image };
 }
+
+export const getPressReleaseByParam = cache(getPressReleaseByParamUncached);
 
 // ---------------- Council meetings ----------------
 
@@ -621,7 +640,7 @@ export async function getCouncilMeetingsData(params: { search?: string; page?: n
   return { items, sidebarMilestones, totalItems, totalPages, currentPage, search };
 }
 
-export async function getCouncilMeetingByParam(param: string) {
+async function getCouncilMeetingByParamUncached(param: string) {
   const all = await getAllPublishedCouncil();
   const isNum = /^\d+$/.test(param);
   const meeting = all.find((m) => m.slug === param) ?? (isNum ? all.find((m) => m.legacy_id === Number(param)) : undefined) ?? null;
@@ -668,6 +687,8 @@ export async function getCouncilMeetingByParam(param: string) {
   return { meeting, featuredImage, galleryItems: rawGallery.map((rawPath, idx) => ({ rawPath, image: galleryResolved[idx] ?? null })), hasPdf };
 }
 
+export const getCouncilMeetingByParam = cache(getCouncilMeetingByParamUncached);
+
 // ---------------- Visitations ----------------
 
 export const VISITATION_ITEMS_PER_PAGE = 6;
@@ -695,7 +716,7 @@ export async function getVisitationsData(params: { search?: string; page?: numbe
   };
 }
 
-export async function getVisitationByParam(param: string) {
+async function getVisitationByParamUncached(param: string) {
   const all = await getAllPublishedVisitations();
   const isNum = /^\d+$/.test(param);
   const visitation = all.find((v) => v.slug === param) ?? (isNum ? all.find((v) => v.legacy_id === Number(param)) : undefined) ?? null;
@@ -703,6 +724,8 @@ export async function getVisitationByParam(param: string) {
   const gallery = await resolveImagesFromGalleryJson(visitation.gallery);
   return { visitation, galleryImages: gallery.filter(Boolean) as ResolvedImage[] };
 }
+
+export const getVisitationByParam = cache(getVisitationByParamUncached);
 
 // ---------------- Gallery & Videos ----------------
 
@@ -906,7 +929,7 @@ export async function getRoutineEvents(): Promise<RoutineEventRow[]> {
   }));
 }
 
-export async function getWeeklyRecapByParam(param: string): Promise<WeeklyRecapRow | null> {
+async function getWeeklyRecapByParamUncached(param: string): Promise<WeeklyRecapRow | null> {
   const rows = await fromSupabase<Row[]>((sb) =>
     sb.from('weekly_recaps').select('*').eq('slug', param).eq('content_status', 'published').is('deleted_at', null).limit(1)
   );
@@ -918,6 +941,8 @@ export async function getWeeklyRecapByParam(param: string): Promise<WeeklyRecapR
     summary: sn(r.summary), content: sn(r.content), featured_image: sn(r.featured_image),
   };
 }
+
+export const getWeeklyRecapByParam = cache(getWeeklyRecapByParamUncached);
 
 export async function getWeeklyRecapsInRange(start: string, end: string): Promise<WeeklyRecapRow[]> {
   const rows = await fromSupabase<Row[]>((sb) =>

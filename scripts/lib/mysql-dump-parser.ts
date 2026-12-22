@@ -297,7 +297,7 @@ function parseColumnDefinition(colName: string, restOfLine: string): ColumnInfo 
       defaultValue = tok;
     }
   }
-  const isTinyInt1 = /^tinyint\(1\)\b/i.test(baseType);
+  const isTinyInt1 = /^tinyint\(1\)(?:\s|$)/i.test(baseType);
   return {
     name: colName,
     definition: def,

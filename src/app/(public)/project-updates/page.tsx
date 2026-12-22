@@ -1,5 +1,8 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { breadcrumbSchema } from '@/lib/seo/structured-data';
+import { buildPageMetadata } from '@/lib/seo/metadata';
 import { LuSearch, LuHistory } from 'react-icons/lu';
 import { getAllPublishedProjects, getProjectUpdatesAll } from '@/lib/data/public';
 import { formatLongDate, plainTextSnippet, parseMilestonesJson } from '@/lib/text';
@@ -9,11 +12,11 @@ import { ChevronPagination } from '@/components/public/pagination';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Project Updates',
-  description: 'Chronological project milestone and update entries from the public archive.',
-  alternates: { canonical: '/project-updates' },
-};
+  description: 'Chronological project milestones and implementation updates from the public project archive of Kano State Government.',
+  path: '/project-updates',
+});
 
 function firstStr(v: string | string[] | undefined): string {
   return Array.isArray(v) ? v[0] ?? '' : v ?? '';
@@ -75,6 +78,7 @@ export default async function ProjectUpdatesPage({ searchParams }: { searchParam
   return (
     <div className="shell py-10 sm:py-14">
       <TrackPageVisit slug="project-updates" />
+      <JsonLd data={breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Project Updates', path: '/project-updates' }])} />
       <div className="max-w-3xl">
         <Eyebrow>Milestones</Eyebrow>
         <h1 className="mt-3 font-serif text-4xl font-medium text-ink sm:text-5xl">Project Updates</h1>

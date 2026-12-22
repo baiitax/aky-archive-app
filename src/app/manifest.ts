@@ -11,17 +11,8 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: '#FAF9F6',
     theme_color: '#0B4D32',
     icons: [
-      {
-        src: '/legacy-assets/img/logo.jpg',
-        sizes: '1080x222',
-        type: 'image/jpeg',
-      },
-      {
-        src: '/legacy-assets/img/logo.webp',
-        sizes: '556x560',
-        type: 'image/webp',
-        purpose: 'any',
-      },
+      { src: '/legacy-assets/img/logo.webp', sizes: '556x560', type: 'image/webp', purpose: 'any' },
+      { src: '/legacy-assets/img/logo.webp', sizes: '556x560', type: 'image/webp', purpose: 'maskable' },
     ],
   };
 }

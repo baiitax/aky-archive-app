@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { LuArrowUpRight, LuMapPin, LuMail, LuPhone, LuClock } from 'react-icons/lu';
+import { LuArrowUpRight, LuMapPin, LuMail, LuPhone, LuClock, LuShieldCheck } from 'react-icons/lu';
 import { BRAND, KANO_CHAPTERS } from '@/lib/brand';
 import { FOOTER_CONTENT, CONTACT_CONTENT, SITE_META } from '@/lib/legacy-content/site';
 import { GOVERNOR_PROFILE_DATA } from '@/lib/legacy-content/governor';
@@ -12,7 +12,7 @@ export function SiteFooter() {
     { label: 'Council Meetings', href: '/council-meetings' },
     { label: 'Weekly Recap', href: '/weekly-recap' },
     { label: 'Photo Gallery', href: '/governors-gallery' },
-    { label: "Video's Gallery", href: '/video-gallery' },
+    { label: 'Video Archive', href: '/video-gallery' },
   ];
 
   const govLinks = [
@@ -54,7 +54,7 @@ export function SiteFooter() {
                     href={h.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-3 text-xs font-medium text-white transition-colors hover:bg-white/10"
+                    className="inline-flex min-h-[44px] items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-3 text-xs font-medium text-white transition-colors hover:bg-white/10"
                   >
                     {handleLabels[idx] || h.href}
                     <LuArrowUpRight className="h-3.5 w-3.5 text-[#C49B47]" aria-hidden="true" />
@@ -67,10 +67,10 @@ export function SiteFooter() {
           {/* Col 2 — Explore */}
           <div className="lg:col-span-2">
             <h3 className="font-mono text-xs font-semibold tracking-[0.14em] uppercase text-white">Archive</h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-slate-300">
+            <ul className="mt-4 space-y-0.5 text-sm text-slate-300">
               {exploreLinks.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="inline-block py-0.5 transition-colors hover:text-white">
+                  <Link href={l.href} className="inline-flex min-h-[44px] items-center transition-colors hover:text-white">
                     {l.label}
                   </Link>
                 </li>
@@ -81,17 +81,17 @@ export function SiteFooter() {
           {/* Col 3 — Governance & Kano */}
           <div className="lg:col-span-3">
             <h3 className="font-mono text-xs font-semibold tracking-[0.14em] uppercase text-white">Governance & Kano</h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-slate-300">
+            <ul className="mt-4 space-y-0.5 text-sm text-slate-300">
               {govLinks.map((l) => (
                 <li key={`${l.href}-${l.label}`}>
-                  <Link href={l.href} className="inline-block py-0.5 transition-colors hover:text-white">
+                  <Link href={l.href} className="inline-flex min-h-[44px] items-center transition-colors hover:text-white">
                     {l.label}
                   </Link>
                 </li>
               ))}
               {KANO_CHAPTERS.map((c) => (
                 <li key={c.key}>
-                  <Link href={c.href} className="inline-block py-0.5 transition-colors hover:text-white">
+                  <Link href={c.href} className="inline-flex min-h-[44px] items-center transition-colors hover:text-white">
                     {c.label}
                   </Link>
                 </li>
@@ -115,7 +115,7 @@ export function SiteFooter() {
                 <LuPhone className="mt-0.5 h-4 w-4 shrink-0 text-[#C49B47]" aria-hidden="true" />
                 <span>
                   {FOOTER_CONTENT.phoneLabel}{' '}
-                  <a href={`tel:${FOOTER_CONTENT.phone.replace(/\s+/g, '')}`} className="text-white hover:underline">
+                  <a href={`tel:${FOOTER_CONTENT.phone.replace(/\s+/g, '')}`} className="inline-flex min-h-[44px] items-center text-white hover:underline">
                     {FOOTER_CONTENT.phone}
                   </a>
                 </span>
@@ -124,7 +124,7 @@ export function SiteFooter() {
                 <LuMail className="mt-0.5 h-4 w-4 shrink-0 text-[#C49B47]" aria-hidden="true" />
                 <span>
                   {FOOTER_CONTENT.emailLabel}{' '}
-                  <a href={`mailto:${FOOTER_CONTENT.email}`} className="text-white hover:underline">
+                  <a href={`mailto:${FOOTER_CONTENT.email}`} className="inline-flex min-h-[44px] items-center text-white hover:underline">
                     {FOOTER_CONTENT.email}
                   </a>
                 </span>
@@ -165,6 +165,14 @@ export function SiteFooter() {
                   {FOOTER_CONTENT.designerName}
                 </a>
               </p>
+              <Link
+                href="/admin/login"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-slate-200 transition-colors hover:border-[#C49B47]/60 hover:text-white"
+              >
+                <LuShieldCheck className="h-3.5 w-3.5 text-[#C49B47]" aria-hidden="true" />
+                <span>Admin Login</span>
+                <LuArrowUpRight className="h-3 w-3 text-[#C49B47]" aria-hidden="true" />
+              </Link>
             </div>
           </div>
         </div>

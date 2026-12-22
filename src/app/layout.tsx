@@ -4,6 +4,20 @@ import type { ReactNode } from 'react';
 import localFont from 'next/font/local';
 import './globals.css';
 import { AppProviders } from '@/components/providers/app-providers';
+import {
+  BRAND_LOGO_PATH,
+  DEFAULT_OG_IMAGE,
+  OG_IMAGE_ALT,
+  SITE_APPLICATION_NAME,
+  SITE_DEFAULT_TITLE,
+  SITE_KEYWORDS,
+  SITE_META_ATTRIBUTION,
+  SITE_META_DESCRIPTION,
+  SITE_NAME,
+  SITE_URL,
+  SOCIAL_OG_DESCRIPTION,
+  SOCIAL_OG_TITLE,
+} from '@/lib/seo/site-config';
 
 const editorialSerif = localFont({
   src: [
@@ -30,50 +44,62 @@ const monoCode = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: 'AKY Archive -- Kano State',
-    template: '%s · AKY Archive',
+    default: SITE_DEFAULT_TITLE,
+    template: '%s | AKY Archive',
   },
-  description:
-    'A digital archive of the projects, activities, and achievements of the Kano State Government under Governor Abba K. Yusuf.',
-  keywords: 'Kano State, Abba Kabir Yusuf, Projects, News, Archive, Government',
-  applicationName: 'the AKY ARCHIVE',
+  description: SITE_META_DESCRIPTION,
+  applicationName: SITE_APPLICATION_NAME,
+  keywords: SITE_KEYWORDS,
+  authors: [{ name: SITE_META_ATTRIBUTION }],
+  creator: SITE_META_ATTRIBUTION,
+  publisher: SITE_META_ATTRIBUTION,
   icons: {
-    icon: '/legacy-assets/img/logo.jpg',
-    apple: '/legacy-assets/img/logo.jpg',
+    icon: [{ url: BRAND_LOGO_PATH, sizes: '556x560', type: 'image/webp' }],
+    apple: [{ url: BRAND_LOGO_PATH, sizes: '556x560', type: 'image/webp' }],
   },
   openGraph: {
     type: 'website',
     locale: 'en_NG',
-    siteName: 'the AKY ARCHIVE — Kano State',
-    title: 'AKY Archive -- Kano State',
-    description:
-      'A digital archive of the projects, activities, and achievements of the Kano State Government under Governor Abba K. Yusuf.',
+    siteName: SITE_NAME,
+    title: SOCIAL_OG_TITLE,
+    description: SOCIAL_OG_DESCRIPTION,
     images: [
       {
-        url: '/images/hero/slide-1-aky-archive.jpg',
-        width: 1280,
-        height: 800,
-        alt: 'Aerial view of Kano cityscape',
+        url: DEFAULT_OG_IMAGE,
+        width: 1200,
+        height: 630,
+        type: 'image/jpeg',
+        alt: OG_IMAGE_ALT,
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'AKY Archive -- Kano State',
-    description:
-      'A digital archive of the projects, activities, and achievements of the Kano State Government under Governor Abba K. Yusuf.',
-    images: ['/images/hero/slide-1-aky-archive.jpg'],
+    title: SOCIAL_OG_TITLE,
+    description: SOCIAL_OG_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+    },
   },
 };
 
 export const viewport: Viewport = {
   width: 'device-width',
-  initialScale: 1.0,
+  initialScale: 1,
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#FAF9F6' },
-    { media: '(prefers-color-scheme: dark)', color: '#090D16' },
+    { media: '(prefers-color-scheme: light)', color: '#0B4D32' },
+    { media: '(prefers-color-scheme: dark)', color: '#062417' },
   ],
 };
 

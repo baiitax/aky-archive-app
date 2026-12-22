@@ -7,7 +7,7 @@ import timeGridPlugin from '@fullcalendar/timegrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import listPlugin from '@fullcalendar/list';
 import type { DatesSetArg, EventClickArg } from '@fullcalendar/core';
-import { LuCalendarDays, LuClock, LuMapPin, LuDownload, LuChevronLeft, LuChevronRight } from 'react-icons/lu';
+import { LuMapPin, LuDownload, LuChevronLeft, LuChevronRight } from 'react-icons/lu';
 import { addDaysToIso, formatLongDate, formatTime12h, todayIsoUtc } from '@/lib/text';
 
 export interface RoutineEventItem {
@@ -76,11 +76,37 @@ export function RoutineCalendar({
   const [selectedDate, setSelectedDate] = useState(initialDate || todayIsoUtc());
   const [agendaSelected, setAgendaSelected] = useState<RoutineEventItem | null>(null);
 
+  const selectedDateRef = useRef(selectedDate);
+  useEffect(() => {
+    selectedDateRef.current = selectedDate;
+  }, [selectedDate]);
+
   const syncUrl = (iso: string) => {
     const params = new URLSearchParams(window.location.search);
     params.set('date', iso);
-    window.history.replaceState(window.history.state, '', `/governors-routine?${params.toString()}`);
+    const nextSearch = params.toString();
+    const nextUrl = nextSearch ? `${window.location.pathname}?${nextSearch}` : window.location.pathname;
+    if (window.location.pathname + window.location.search !== nextUrl) {
+      window.history.replaceState(window.history.state, '', nextUrl);
+    }
+    window.dispatchEvent(new CustomEvent('aky:routine-date-sync', { detail: { date: iso } }));
   };
+
+  // Initial mount + browser back/forward (popstate) sync FullCalendar date & agenda day from URL ?date=
+  useEffect(() => {
+    const applyFromUrl = () => {
+      const sp = new URLSearchParams(window.location.search);
+      const d = sp.get('date') || '';
+      const iso = /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : (initialDate || todayIsoUtc()).slice(0, 10);
+      setSelectedDate(iso);
+      selectedDateRef.current = iso;
+      const api = calRef.current?.getApi();
+      if (api) api.gotoDate(iso);
+    };
+    applyFromUrl();
+    window.addEventListener('popstate', applyFromUrl);
+    return () => window.removeEventListener('popstate', applyFromUrl);
+  }, [initialDate]);
 
   // Agenda (listMonth) is the default view on mobile screens (<768px)
   useEffect(() => {
@@ -148,7 +174,7 @@ export function RoutineCalendar({
         ) : null}
       </div>
 
-      <div className="rounded-2xl border border-line bg-surface p-4 sm:p-7">
+      <div className="rounded-2xl border border-line bg-surface p-3 sm:p-6">
         <div className="aky-calendar">
           <FullCalendar
             ref={calRef}
@@ -177,8 +203,17 @@ export function RoutineCalendar({
               syncUrl(item.routine_date.slice(0, 10));
             }}
             datesSet={(arg: DatesSetArg) => {
-              const iso = arg.start.toISOString().slice(0, 10);
-              void iso;
+              const cs = arg.view.currentStart;
+              const viewIso = `${cs.getFullYear()}-${pad(cs.getMonth() + 1)}-${pad(cs.getDate())}`;
+              const cur = selectedDateRef.current.slice(0, 10);
+              const rangeStart = arg.startStr.slice(0, 10);
+              const rangeEnd = arg.endStr.slice(0, 10);
+              const iso = cur >= rangeStart && cur <= rangeEnd ? cur : viewIso;
+              const params = new URLSearchParams(window.location.search);
+              if (params.get('date') !== iso) {
+                params.set('date', iso);
+                window.history.replaceState(window.history.state, '', `${window.location.pathname}?${params.toString()}`);
+              }
             }}
             noEventsText="No engagements scheduled in this period."
           />
@@ -192,10 +227,10 @@ export function RoutineCalendar({
             Agenda · {formatLongDate(selectedDate)}
           </h2>
           <div className="flex items-center gap-2">
-            <button type="button" onClick={() => goDay(-1)} className="btn-secondary !min-h-[38px] !px-2.5" aria-label="Previous day">
+            <button type="button" onClick={() => goDay(-1)} className="btn-secondary !min-h-[44px] !min-w-[44px] !px-2.5" aria-label="Previous day">
               <LuChevronLeft className="h-4 w-4" />
             </button>
-            <button type="button" onClick={() => goDay(1)} className="btn-secondary !min-h-[38px] !px-2.5" aria-label="Next day">
+            <button type="button" onClick={() => goDay(1)} className="btn-secondary !min-h-[44px] !min-w-[44px] !px-2.5" aria-label="Next day">
               <LuChevronRight className="h-4 w-4" />
             </button>
           </div>

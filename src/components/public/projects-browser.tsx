@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -60,22 +60,48 @@ export function ProjectsBrowser({ items, categories, ministries, statuses, initi
   const [sheetOpen, setSheetOpen] = useState(false);
   const [chartsOpen, setChartsOpen] = useState(true);
 
-  // Keep browser URL synced without server round-trips; support back/forward popstate
+  // History discipline:
+  // - explicit filter/sort/view/page commits -> pushState
+  // - debounced searchDraft typing            -> replaceState
+  // - first mount & popstate restore          -> never pushState (never clobber initial URL)
+  const historyModeRef = useRef<'push' | 'replace' | 'silent'>('silent');
+  const didMountUrlSyncRef = useRef(false);
+  const lastSyncedUrlRef = useRef('');
+  const didMountDraftRef = useRef(false);
+
   useEffect(() => {
-    const params = new URLSearchParams();
-    if (state.q) params.set('q', state.q);
-    if (state.ministry) params.set('ministry', state.ministry);
-    if (state.category) params.set('category', state.category);
-    if (state.status) params.set('status', state.status);
-    if (state.sort !== 'latest') params.set('sort', state.sort);
-    if (state.view !== 'grid') params.set('view', state.view);
-    if (state.page > 1) params.set('page', String(state.page));
-    const qs = params.toString();
-    const nextUrl = qs ? `${pathname}?${qs}` : pathname;
-    if (window.location.pathname + window.location.search !== nextUrl) {
-      window.history.replaceState(window.history.state, '', nextUrl);
+    const buildNextUrl = (st: ProjectFilterState) => {
+      const params = new URLSearchParams();
+      if (st.q) params.set('q', st.q);
+      if (st.ministry) params.set('ministry', st.ministry);
+      if (st.category) params.set('category', st.category);
+      if (st.status) params.set('status', st.status);
+      if (st.sort !== 'latest') params.set('sort', st.sort);
+      if (st.view !== 'grid') params.set('view', st.view);
+      if (st.page > 1) params.set('page', String(st.page));
+      const qs = params.toString();
+      return { url: qs ? `${pathname}?${qs}` : pathname, search: qs ? `?${qs}` : '' };
+    };
+
+    // Populate lastSyncedUrlRef on mount WITHOUT touching browser URL
+    if (!didMountUrlSyncRef.current) {
+      didMountUrlSyncRef.current = true;
+      lastSyncedUrlRef.current = window.location.pathname + window.location.search;
+      return;
     }
-    window.dispatchEvent(new CustomEvent('aky:projects-url-sync', { detail: { search: qs ? `?${qs}` : '' } }));
+
+    const { url: nextUrl, search } = buildNextUrl(state);
+    const mode = historyModeRef.current;
+    if (nextUrl !== window.location.pathname + window.location.search) {
+      if (mode === 'push') {
+        window.history.pushState(window.history.state, '', nextUrl);
+      } else if (mode === 'replace') {
+        window.history.replaceState(window.history.state, '', nextUrl);
+      }
+    }
+    lastSyncedUrlRef.current = nextUrl;
+    historyModeRef.current = 'silent';
+    window.dispatchEvent(new CustomEvent('aky:projects-url-sync', { detail: { search, mode } }));
   }, [state, pathname]);
 
   useEffect(() => {
@@ -93,6 +119,8 @@ export function ProjectsBrowser({ items, categories, ministries, statuses, initi
         view: v === 'table' ? 'table' : 'grid',
         page: Math.max(1, Number(sp.get('page') || 1) || 1),
       };
+      historyModeRef.current = 'silent';
+      lastSyncedUrlRef.current = window.location.pathname + window.location.search;
       setState(next);
       setSearchDraft(q);
     };
@@ -100,15 +128,23 @@ export function ProjectsBrowser({ items, categories, ministries, statuses, initi
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  // Debounced search input -> state
+  // Debounced search input -> state (replaceState ONLY for typing)
   useEffect(() => {
+    if (!didMountDraftRef.current) {
+      didMountDraftRef.current = true;
+      return;
+    }
     const timer = setTimeout(() => {
+      historyModeRef.current = 'replace';
       setState((prev) => (prev.q === searchDraft.trim() ? prev : { ...prev, q: searchDraft.trim(), page: 1 }));
     }, 200);
     return () => clearTimeout(timer);
   }, [searchDraft]);
 
-  const patch = (p: Partial<ProjectFilterState>) => setState((prev) => ({ ...prev, ...p, page: p.page ?? 1 }));
+  const patch = (p: Partial<ProjectFilterState>) => {
+    historyModeRef.current = 'push';
+    setState((prev) => ({ ...prev, ...p, page: p.page ?? 1 }));
+  };
 
   const filtered = useMemo(() => {
     const ql = state.q.trim().toLowerCase();
@@ -145,14 +181,29 @@ export function ProjectsBrowser({ items, categories, ministries, statuses, initi
   const safePage = Math.min(state.page, totalPages);
   const pageItems = filtered.slice((safePage - 1) * perPage, safePage * perPage);
 
-  const activeFilters: { key: string; label: string; clear: () => void }[] = [];
-  if (state.q) activeFilters.push({ key: 'q', label: `“${state.q}”`, clear: () => { setState((s) => ({ ...s, q: '', page: 1 })); setSearchDraft(''); } });
-  if (state.ministry) activeFilters.push({ key: 'ministry', label: state.ministry, clear: () => patch({ ministry: '' }) });
-  if (state.category) activeFilters.push({ key: 'category', label: state.category, clear: () => patch({ category: '' }) });
-  if (state.status) activeFilters.push({ key: 'status', label: state.status, clear: () => patch({ status: '' }) });
+  const activeFilters: { key: string; label: string }[] = [];
+  if (state.q) activeFilters.push({ key: 'q', label: `“${state.q}”` });
+  if (state.ministry) activeFilters.push({ key: 'ministry', label: state.ministry });
+  if (state.category) activeFilters.push({ key: 'category', label: state.category });
+  if (state.status) activeFilters.push({ key: 'status', label: state.status });
+
+  const clearFilter = (key: string) => {
+    historyModeRef.current = 'push';
+    if (key === 'q') {
+      setState((s) => ({ ...s, q: '', page: 1 }));
+      setSearchDraft('');
+    } else if (key === 'ministry') {
+      setState((s) => ({ ...s, ministry: '', page: 1 }));
+    } else if (key === 'category') {
+      setState((s) => ({ ...s, category: '', page: 1 }));
+    } else if (key === 'status') {
+      setState((s) => ({ ...s, status: '', page: 1 }));
+    }
+  };
   const activeCount = activeFilters.length;
 
   const resetAll = () => {
+    historyModeRef.current = 'push';
     setSearchDraft('');
     setState((s) => ({ ...s, q: '', ministry: '', category: '', status: '', page: 1 }));
   };
@@ -276,7 +327,7 @@ export function ProjectsBrowser({ items, categories, ministries, statuses, initi
           <button
             type="button"
             onClick={() => setChartsOpen((v) => !v)}
-            className="inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2 text-xs font-medium text-muted hover:bg-surface-muted hover:text-ink"
+            className="inline-flex min-h-[44px] items-center gap-1 rounded-lg px-2 text-xs font-medium text-muted hover:bg-surface-muted hover:text-ink"
             aria-expanded={chartsOpen}
           >
             {chartsOpen ? <LuChevronUp className="h-4 w-4" /> : <LuChevronDownIcon />}
@@ -358,7 +409,7 @@ export function ProjectsBrowser({ items, categories, ministries, statuses, initi
             <button
               type="button"
               onClick={() => setSheetOpen(true)}
-              className="btn-secondary !min-h-[40px] !py-2 text-xs md:hidden"
+              className="btn-secondary !min-h-[44px] !py-2 text-xs md:hidden"
             >
               <LuSlidersHorizontal className="h-4 w-4" /> Filters
               {activeCount > 0 ? (
@@ -372,7 +423,7 @@ export function ProjectsBrowser({ items, categories, ministries, statuses, initi
                 id="sort-select"
                 value={state.sort}
                 onChange={(e) => patch({ sort: e.target.value as ProjectFilterState['sort'] })}
-                className="field-input !min-h-[40px] w-auto !py-1.5 text-xs"
+                className="field-input !min-h-[44px] w-auto !py-1.5 text-xs"
               >
                 <option value="latest">Latest</option>
                 <option value="progress">Progress</option>
@@ -384,7 +435,7 @@ export function ProjectsBrowser({ items, categories, ministries, statuses, initi
                   type="button"
                   onClick={() => patch({ view: 'grid' })}
                   aria-pressed={state.view === 'grid'}
-                  className={`inline-flex h-9 w-10 items-center justify-center rounded-md ${state.view === 'grid' ? 'bg-surface text-brand shadow-xs' : 'text-muted hover:text-ink'}`}
+                  className={`inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-md ${state.view === 'grid' ? 'bg-surface text-brand shadow-xs' : 'text-muted hover:text-ink'}`}
                   aria-label="Grid view"
                 >
                   <LuLayoutGrid className="h-4 w-4" />
@@ -393,7 +444,7 @@ export function ProjectsBrowser({ items, categories, ministries, statuses, initi
                   type="button"
                   onClick={() => patch({ view: 'table' })}
                   aria-pressed={state.view === 'table'}
-                  className={`inline-flex h-9 w-10 items-center justify-center rounded-md ${state.view === 'table' ? 'bg-surface text-brand shadow-xs' : 'text-muted hover:text-ink'}`}
+                  className={`inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-md ${state.view === 'table' ? 'bg-surface text-brand shadow-xs' : 'text-muted hover:text-ink'}`}
                   aria-label="Table view"
                 >
                   <LuTable className="h-4 w-4" />
@@ -412,14 +463,14 @@ export function ProjectsBrowser({ items, categories, ministries, statuses, initi
                 <button
                   key={f.key}
                   type="button"
-                  onClick={f.clear}
-                  className="inline-flex min-h-[32px] max-w-full items-center gap-1.5 rounded-full bg-brand-tint px-3 text-xs font-semibold text-brand hover:opacity-90"
+                  onClick={() => clearFilter(f.key)}
+                  className="inline-flex min-h-[44px] max-w-full items-center gap-1.5 rounded-full bg-brand-tint px-3 text-xs font-semibold text-brand hover:opacity-90"
                 >
                   <span className="max-w-[180px] truncate sm:max-w-[280px]">{f.label}</span>
                   <LuX className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 </button>
               ))}
-              <button type="button" onClick={resetAll} className="min-h-[32px] px-2 text-xs font-semibold text-muted underline-offset-2 hover:text-ink hover:underline">
+              <button type="button" onClick={resetAll} className="min-h-[44px] px-2 text-xs font-semibold text-muted underline-offset-2 hover:text-ink hover:underline">
                 Reset all
               </button>
             </>
@@ -544,8 +595,8 @@ export function ProjectsBrowser({ items, categories, ministries, statuses, initi
             <button
               type="button"
               disabled={safePage <= 1}
-              onClick={() => setState((s) => ({ ...s, page: Math.max(1, safePage - 1) }))}
-              className="btn-secondary !min-h-[40px] !px-3"
+              onClick={() => { historyModeRef.current = 'push'; setState((s) => ({ ...s, page: Math.max(1, safePage - 1) })); }}
+              className="btn-secondary !min-h-[44px] !px-3"
               aria-label="Previous page"
             >
               <LuChevronLeft className="h-4 w-4" />
@@ -557,9 +608,9 @@ export function ProjectsBrowser({ items, categories, ministries, statuses, initi
                   {idx > 0 && arr[idx - 1] !== n - 1 ? <span className="px-1 text-xs text-muted">…</span> : null}
                   <button
                     type="button"
-                    onClick={() => setState((s) => ({ ...s, page: n }))}
+                    onClick={() => { historyModeRef.current = 'push'; setState((s) => ({ ...s, page: n })); }}
                     aria-current={n === safePage ? 'page' : undefined}
-                    className={`min-h-[40px] min-w-[40px] rounded-lg px-2.5 font-mono text-xs font-semibold tabular ${
+                    className={`min-h-[44px] min-w-[44px] rounded-lg px-2.5 font-mono text-xs font-semibold tabular ${
                       n === safePage ? 'bg-brand text-white' : 'border border-line-strong bg-surface text-ink hover:bg-surface-muted'
                     }`}
                     style={n === safePage ? { backgroundColor: '#0B4D32', color: '#FFFFFF' } : undefined}
@@ -571,8 +622,8 @@ export function ProjectsBrowser({ items, categories, ministries, statuses, initi
             <button
               type="button"
               disabled={safePage >= totalPages}
-              onClick={() => setState((s) => ({ ...s, page: Math.min(totalPages, safePage + 1) }))}
-              className="btn-secondary !min-h-[40px] !px-3"
+              onClick={() => { historyModeRef.current = 'push'; setState((s) => ({ ...s, page: Math.min(totalPages, safePage + 1) })); }}
+              className="btn-secondary !min-h-[44px] !px-3"
               aria-label="Next page"
             >
               <LuChevronRight className="h-4 w-4" />
@@ -595,21 +646,21 @@ export function ProjectsBrowser({ items, categories, ministries, statuses, initi
             <div className="mt-4 space-y-4">
               <div>
                 <label htmlFor="m-ministry" className="field-label">Ministry</label>
-                <select id="m-ministry" className="field-input" value={state.ministry} onChange={(e) => setState((s) => ({ ...s, ministry: e.target.value }))}>
+                <select id="m-ministry" className="field-input" value={state.ministry} onChange={(e) => patch({ ministry: e.target.value })}>
                   <option value="">All Ministries</option>
                   {ministries.map((m) => <option key={m} value={m}>{m}</option>)}
                 </select>
               </div>
               <div>
                 <label htmlFor="m-category" className="field-label">Category</label>
-                <select id="m-category" className="field-input" value={state.category} onChange={(e) => setState((s) => ({ ...s, category: e.target.value }))}>
+                <select id="m-category" className="field-input" value={state.category} onChange={(e) => patch({ category: e.target.value })}>
                   <option value="">All Categories</option>
                   {categories.map((c) => <option key={c} value={c}>{c}</option>)}
                 </select>
               </div>
               <div>
                 <label htmlFor="m-status" className="field-label">Status</label>
-                <select id="m-status" className="field-input" value={state.status} onChange={(e) => setState((s) => ({ ...s, status: e.target.value }))}>
+                <select id="m-status" className="field-input" value={state.status} onChange={(e) => patch({ status: e.target.value })}>
                   <option value="">All Statuses</option>
                   {statuses.map((st) => <option key={st} value={st}>{st}</option>)}
                 </select>
@@ -649,7 +700,7 @@ function SortableTh({
   return (
     <th scope="col" className={sticky ? 'sticky left-0 z-20 bg-surface-muted' : undefined}>
       {field && onSort ? (
-        <button type="button" onClick={() => onSort(field)} className="inline-flex min-h-[28px] items-center gap-1 text-inherit hover:text-brand">
+        <button type="button" onClick={() => onSort(field)} className="inline-flex min-h-[44px] items-center gap-1 text-inherit hover:text-brand">
           {label}
           {active ? (field === 'title' ? <LuArrowDown className="h-3 w-3" /> : <LuArrowUp className="h-3 w-3" />) : null}
         </button>

@@ -1,5 +1,8 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { breadcrumbSchema } from '@/lib/seo/structured-data';
+import { buildPageMetadata } from '@/lib/seo/metadata';
 import { LuSearch, LuMegaphone, LuFileText } from 'react-icons/lu';
 import { getPressReleasesData } from '@/lib/data/public';
 import { getPressPdfMetaMap, NO_PDF_META } from '@/lib/data/documents';
@@ -13,11 +16,11 @@ import { PdfPreviewButton } from '@/components/public/pdf-preview';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Press Releases',
-  description: 'Official press releases issued by the Government of Kano State, preserved verbatim.',
-  alternates: { canonical: '/press-releases' },
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Official Press Releases',
+  description: 'Official press releases issued by the Government of Kano State, preserved verbatim in the AKY Archive by date, reference, and publication record.',
+  path: '/press-releases',
+});
 
 function firstStr(v: string | string[] | undefined): string {
   return Array.isArray(v) ? v[0] ?? '' : v ?? '';
@@ -35,6 +38,7 @@ export default async function PressReleasesPage({ searchParams }: { searchParams
   return (
     <>
       <TrackPageVisit slug="press-releases" />
+      <JsonLd data={breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Press Releases', path: '/press-releases' }])} />
 
       <ExecutivePageHeader
         eyebrow="Official Statements"
@@ -74,7 +78,7 @@ export default async function PressReleasesPage({ searchParams }: { searchParams
               >
                 {image ? (
                   <Link href={`/press-releases/${press.slug}`} className="block overflow-hidden">
-                    <img src={image.url} alt={press.title} width={image.width} height={image.height} className="aspect-[16/10] w-full object-cover" />
+                    <img src={image.url} alt={press.title} width={image.width} height={image.height} className="aspect-[16/10] w-full bg-surface-muted object-contain" />
                   </Link>
                 ) : (
                   /* Typographic letterpress plate — never a fake photo */

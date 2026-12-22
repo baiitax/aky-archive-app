@@ -1,5 +1,8 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { buildPageMetadata } from '@/lib/seo/metadata';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { breadcrumbSchema } from '@/lib/seo/structured-data';
 import { LuChevronRight, LuSearch, LuFolderOpen } from 'react-icons/lu';
 import { getProjectsByCategoryData, resolveImages } from '@/lib/data/public';
 import { TrackPageVisit } from '@/components/public/track-visit';
@@ -8,10 +11,11 @@ import { StatusPill, ArchiveVisual, EmptyArchiveState, Eyebrow } from '@/compone
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Projects by Category',
-  alternates: { canonical: '/projects-by-category' },
-};
+  description: 'Browse documented Kano State Government projects grouped by sector and development category in the AKY Archive project tracker.',
+  path: '/projects-by-category',
+});
 
 function firstStr(v: string | string[] | undefined): string {
   return Array.isArray(v) ? v[0] ?? '' : v ?? '';
@@ -25,14 +29,17 @@ export default async function ProjectsByCategoryPage({ searchParams }: { searchP
 
   if (!category) {
     return (
-      <div className="shell py-16 sm:py-24">
-        <EmptyArchiveState
+      <>
+        <JsonLd data={breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Projects by Category', path: '/projects-by-category' }])} />
+        <div className="shell py-16 sm:py-24">
+          <EmptyArchiveState
           icon={<LuFolderOpen className="h-6 w-6" />}
           title="No category specified."
           description="Choose a sector from the project tracker to browse projects in that category."
-          action={<Link href="/projects" className="btn-primary">Browse All Projects</Link>}
-        />
-      </div>
+            action={<Link href="/projects" className="btn-primary">Browse All Projects</Link>}
+          />
+        </div>
+      </>
     );
   }
 
@@ -41,6 +48,7 @@ export default async function ProjectsByCategoryPage({ searchParams }: { searchP
 
   return (
     <div className="shell py-10 sm:py-14">
+      <JsonLd data={breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Projects by Category', path: '/projects-by-category' }])} />
       <TrackPageVisit slug="projects-by-category" />
       <nav className="flex items-center gap-1.5 text-xs text-muted" aria-label="Breadcrumb">
         <Link href="/" className="hover:text-brand">Home</Link>

@@ -3,18 +3,8 @@ import type { ReactNode } from 'react';
 import './admin-workbench.css';
 
 export const metadata: Metadata = {
-  title: {
-    default: 'Workbench — the AKY ARCHIVE',
-    template: '%s — AKY Archive Workbench',
-  },
-  description: 'Internal editorial and moderation workbench for the AKY Archive.',
-  icons: {
-    icon: '/legacy-assets/img/logo.webp',
-  },
-  robots: {
-    index: false,
-    follow: false,
-  },
+  title: 'Administration',
+  robots: { index: false, follow: false, nocache: true },
 };
 
 export default function AdminRootLayout({ children }: { children: ReactNode }) {

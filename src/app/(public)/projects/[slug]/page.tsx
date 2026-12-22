@@ -6,7 +6,11 @@ import { getProjectByParam, getAllPublishedProjects, getProjectUpdatesAll, resol
 import { plainTextSnippet, formatShortDate, formatLongDate } from '@/lib/text';
 import { StatusPill, ArchiveVisual, EmptyArchiveState } from '@/components/ui/display';
 import { SafeRichHtml } from '@/components/public/safe-rich-html';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { buildPageMetadata, isSocialSafeJpegOrPng, notFoundSeoMetadata, toPlainMetaDescription, toPlainText } from '@/lib/seo/metadata';
+import { breadcrumbSchema, projectCreativeWorkSchema } from '@/lib/seo/structured-data';
 import { RecordActions } from '@/components/public/record-actions';
+import { ProjectGalleryLightbox } from '@/components/public/project-gallery-lightbox';
 import { ViewIncrement } from '@/components/public/view-increment';
 import { TrackPageVisit } from '@/components/public/track-visit';
 
@@ -15,19 +19,19 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const data = await getProjectByParam(slug);
-  if (!data) return { title: 'Project Not Found' };
-  const desc = plainTextSnippet(data.project.overview || data.project.lead || '', 160) || `Project record in the AKY Archive — ${data.project.category || 'Kano State'}.`;
-  return {
-    title: data.project.title,
+  if (!data) return notFoundSeoMetadata();
+  const p = data.project;
+  const desc =
+    toPlainMetaDescription(p.overview || p.lead || p.title, 158) ||
+    `Documented government project in Kano State${p.ministry ? ` — ${p.ministry}` : ''}, recorded in the AKY Archive.`;
+  return buildPageMetadata({
+    title: p.title,
     description: desc,
-    alternates: { canonical: `/projects/${data.project.slug}` },
-    openGraph: {
-      title: data.project.title,
-      description: desc,
-      type: 'article',
-      images: data.mainImage ? [{ url: data.mainImage.url, width: data.mainImage.width, height: data.mainImage.height }] : undefined,
-    },
-  };
+    path: `/projects/${p.slug}`,
+    coverImages: data.mainImage
+      ? [{ url: data.mainImage.url, width: data.mainImage.width, height: data.mainImage.height, alt: p.title }]
+      : undefined,
+  });
 }
 
 export default async function ProjectDetailPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -60,6 +64,19 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
   return (
     <div>
+      <JsonLd data={breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Projects', path: '/projects' }, { name: toPlainText(project.title), path: `/projects/${project.slug}` }])} />
+      <JsonLd
+        data={projectCreativeWorkSchema({
+          name: toPlainText(project.title),
+          description: toPlainMetaDescription(project.overview || project.lead || project.title, 240),
+          canonicalPath: `/projects/${project.slug}`,
+          dateModified: project.updated_at || project.created_at || project.completion_date || new Date().toISOString(),
+          dateCreated: project.start_date || project.created_at || null,
+          category: project.category,
+          ministry: project.ministry,
+          imageUrls: mainImage && isSocialSafeJpegOrPng(mainImage.url) ? [mainImage.url] : [],
+        })}
+      />
       <TrackPageVisit slug={`project-${project.slug}`} />
       <ViewIncrement table="projects" itemId={project.id} />
 
@@ -145,7 +162,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
                   alt={project.title}
                   width={mainImage.width}
                   height={mainImage.height}
-                  className={`w-full ${project.image ? '' : ''} ${mainImage.height > mainImage.width ? 'max-h-[70vh] object-contain' : 'object-cover'}`}
+                  className="max-h-[70vh] h-auto w-full object-contain"
                 />
               </figure>
             ) : (
@@ -162,13 +179,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
             {galleryImages.length > 0 ? (
               <div>
                 <h2 className="font-serif text-2xl font-semibold text-ink">Project Gallery</h2>
-                <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
-                  {galleryImages.map((g) => (
-                    <div key={g.raw || g.url} className="aspect-[4/3] overflow-hidden rounded-xl border border-line bg-surface-muted">
-                      <img src={g.url} alt={project.title} width={g.width} height={g.height} className="h-full w-full object-cover" />
-                    </div>
-                  ))}
-                </div>
+                <ProjectGalleryLightbox photos={galleryImages.map((g) => ({ url: g.url, alt: project.title }))} title={project.title} />
               </div>
             ) : null}
 

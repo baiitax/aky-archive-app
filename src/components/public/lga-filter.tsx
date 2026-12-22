@@ -35,7 +35,7 @@ export function LgaFilterGrid({ lgas }: { lgas: readonly string[] }) {
             return (
               <li
                 key={name}
-                className="flex items-center gap-3 rounded-xl border border-line bg-surface px-3.5 py-3.5 transition-colors hover:border-brand"
+                className="flex min-h-[44px] items-center gap-3 rounded-xl border border-line bg-surface px-3.5 py-3.5 transition-colors hover:border-brand"
               >
                 <span className="font-mono text-xs font-semibold text-brand tabular">{String(originalIdx + 1).padStart(2, '0')}</span>
                 <span className="text-sm font-semibold text-ink break-words">{name}</span>

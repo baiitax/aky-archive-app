@@ -1,5 +1,8 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { breadcrumbSchema } from '@/lib/seo/structured-data';
+import { buildPageMetadata } from '@/lib/seo/metadata';
 import { LuSearch, LuLandmark, LuChevronDown, LuCalendar, LuArrowUpRight, LuFileText } from 'react-icons/lu';
 import { getCouncilMeetingsData, resolveImages } from '@/lib/data/public';
 import { getCouncilPdfMetaMap, NO_PDF_META } from '@/lib/data/documents';
@@ -13,11 +16,11 @@ import { PdfPreviewButton } from '@/components/public/pdf-preview';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Council Meetings',
-  description: 'Executive Council meeting records and official documents of the Government of Kano State.',
-  alternates: { canonical: '/council-meetings' },
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Executive Council Meeting Records',
+  description: 'Official records, summaries, and meeting papers of the Kano State Executive Council preserved in the state digital archive by meeting date and reference.',
+  path: '/council-meetings',
+});
 
 function firstStr(v: string | string[] | undefined): string {
   return Array.isArray(v) ? v[0] ?? '' : v ?? '';
@@ -38,6 +41,7 @@ export default async function CouncilMeetingsPage({ searchParams }: { searchPara
   return (
     <>
       <TrackPageVisit slug="council-meetings" />
+      <JsonLd data={breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Council Meetings', path: '/council-meetings' }])} />
 
       <ExecutivePageHeader
         eyebrow="Executive Council"
@@ -97,7 +101,7 @@ export default async function CouncilMeetingsPage({ searchParams }: { searchPara
 
                 <div className="border-t border-line px-6 pb-6 pt-5">
                   {img ? (
-                    <img src={img.url} alt={m.title} width={img.width} height={img.height} className="mb-4 aspect-[16/9] w-full rounded-xl object-cover" />
+                    <img src={img.url} alt={m.title} width={img.width} height={img.height} className="mb-4 aspect-[16/9] w-full rounded-xl bg-surface-muted object-contain" />
                   ) : null}
 
                   {descText ? (

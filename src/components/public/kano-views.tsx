@@ -83,34 +83,40 @@ function resolveImg(path: unknown, width = 800, height = 500, alt = 'Kano herita
 
 function ChapterNav({ activeKey }: { activeKey?: string }) {
   return (
-    <nav aria-label="Discover Kano chapters" className="rounded-2xl border border-line bg-surface p-5 no-print">
-      <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">Discover Kano</p>
-      <ul className="mt-4 space-y-1">
-        {KANO_CHAPTERS.map((ch, idx) => {
-          const active = ch.key === activeKey;
-          return (
-            <li key={ch.key}>
-              <Link
-                href={ch.href}
-                aria-current={active ? 'page' : undefined}
-                className={`flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${
-                  active ? 'bg-[#0B4D32] font-semibold text-white' : 'text-muted hover:bg-surface-muted hover:text-ink'
-                }`}
-              >
-                <span className="flex items-center gap-2.5">
-                  <span className={`font-mono text-[11px] tabular ${active ? 'text-white/80' : 'text-brass-ink'}`}>0{idx + 1}</span>
-                  <span>{ch.shortLabel}</span>
-                </span>
-                {active ? <LuChevronRight className="h-3.5 w-3.5" /> : null}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-      <div className="mt-5 border-t border-line pt-4">
-        <Link href="/kano" className={`text-xs font-semibold ${activeKey ? 'text-brand hover:underline' : 'text-brand'}`}>
-          Kano Chapter Index
-        </Link>
+    <nav aria-label="Kano chapters" className="no-print lg:sticky lg:top-24">
+      <div className="lg:rounded-2xl lg:border lg:border-line lg:bg-surface lg:p-4">
+        <p className="mb-3 hidden font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-brand lg:block">
+          Discover Kano · Chapters
+        </p>
+        <ul className="flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 lg:flex-col lg:items-stretch lg:gap-1 lg:overflow-visible lg:pb-0">
+          {KANO_CHAPTERS.map((ch, idx) => {
+            const active = ch.key === activeKey;
+            return (
+              <li key={ch.key} className="shrink-0 lg:shrink">
+                <Link
+                  href={ch.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={`flex min-h-[44px] items-center justify-between gap-3 rounded-xl px-3.5 text-xs font-semibold whitespace-nowrap transition-colors lg:w-full lg:px-3 lg:text-sm lg:whitespace-normal ${
+                    active
+                      ? 'bg-[#0B4D32] text-white'
+                      : 'border border-line bg-surface text-muted hover:border-brand hover:text-brand lg:border-transparent lg:bg-transparent lg:text-muted'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <span className={`font-mono text-[11px] tabular ${active ? 'text-white/85' : 'text-brass-ink'}`}>0{idx + 1}</span>
+                    <span>{ch.shortLabel}</span>
+                  </span>
+                  {active ? <LuChevronRight className="hidden h-3.5 w-3.5 lg:block" aria-hidden="true" /> : null}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="mt-4 hidden border-t border-line pt-2 lg:block">
+          <Link href="/kano" className="inline-flex min-h-[44px] w-full items-center text-xs font-semibold text-brand hover:underline">
+            Kano Chapter Index
+          </Link>
+        </div>
       </div>
     </nav>
   );
@@ -156,8 +162,6 @@ function NextChapter({ currentSlug }: { currentSlug: ChapterKey }) {
   );
 }
 
-/* ---------------- Hub ---------------- */
-
 export async function KanoHubView() {
   const about = (await getKanoInfoContent('about-kano')).data as Record<string, unknown>;
   const aboutParagraphs = pickStrings(about.paragraphs, ABOUT_KANO.paragraphs);
@@ -176,34 +180,40 @@ export async function KanoHubView() {
       />
 
       <div className="shell py-12 sm:py-16">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-          {KANO_CHAPTERS.map((ch, i) => (
-            <Link
-              key={ch.key}
-              href={ch.href}
-              className={`group flex flex-col overflow-hidden rounded-3xl border border-line bg-surface transition-colors hover:border-brand ${
-                i === 0 ? 'md:col-span-2 md:grid md:grid-cols-12' : ''
-              }`}
-            >
-              <div className={`overflow-hidden bg-surface-muted ${i === 0 ? 'aspect-[16/10] md:col-span-7 md:aspect-auto' : 'aspect-[16/10]'}`}>
-                <img
-                  src={ch.photo.src}
-                  alt={ch.photo.alt}
-                  width={ch.photo.width}
-                  height={ch.photo.height}
-                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                />
-              </div>
-              <div className={`flex flex-1 flex-col p-6 sm:p-8 ${i === 0 ? 'md:col-span-5 md:justify-center' : ''}`}>
-                <p className="font-mono text-xs font-semibold text-brand tabular">Chapter 0{i + 1}</p>
-                <h2 className="mt-2 font-serif text-2xl font-semibold text-ink group-hover:text-brand sm:text-3xl">{ch.label}</h2>
-                <p className="mt-2 text-sm text-muted">{ch.strapline}</p>
-                <span className="mt-6 inline-flex items-center gap-2 text-xs font-semibold text-brand">
-                  Read chapter <LuArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-                </span>
-              </div>
-            </Link>
-          ))}
+        <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <ChapterNav activeKey="kano-hub" />
+          </div>
+          <div className="min-w-0 lg:col-span-8">
+            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
+              {KANO_CHAPTERS.map((ch, i) => (
+                <Link
+                  key={ch.key}
+                  href={ch.href}
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-colors hover:border-brand"
+                >
+                  <div className="aspect-[16/10] overflow-hidden bg-surface-muted">
+                    <img
+                      src={ch.photo.src}
+                      alt={ch.photo.alt}
+                      width={ch.photo.width}
+                      height={ch.photo.height}
+                      loading="lazy"
+                      className="h-full w-full object-contain transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:transition-none"
+                    />
+                  </div>
+                  <div className="flex flex-1 flex-col p-6">
+                    <p className="font-mono text-xs font-semibold text-brand tabular">Chapter 0{i + 1}</p>
+                    <h2 className="mt-2 font-serif text-xl font-semibold text-ink group-hover:text-brand sm:text-2xl">{ch.label}</h2>
+                    <p className="mt-2 text-sm leading-[1.7] text-muted">{ch.strapline}</p>
+                    <span className="mt-auto inline-flex min-h-[44px] items-center gap-2 pt-4 text-xs font-semibold text-brand">
+                      Read chapter <LuArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
         </div>
 
         <div className="mt-16 rounded-3xl bg-[#0B4D32] p-8 text-white sm:p-12">
@@ -211,9 +221,9 @@ export async function KanoHubView() {
           <blockquote className="mt-4 max-w-4xl font-serif text-2xl italic leading-snug sm:text-4xl">
             “{HISTORICAL_BACKGROUND.h2}”
           </blockquote>
-          <p className="mt-6 text-sm text-white/85 sm:text-base">{HISTORICAL_BACKGROUND.introParagraph}</p>
+          <p className="mt-6 text-sm leading-[1.7] text-white/85 sm:text-base">{HISTORICAL_BACKGROUND.introParagraph}</p>
           <Link href="/kano/historical-background" className="mt-8 inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-white px-5 text-xs font-semibold text-[#0B4D32] hover:bg-[#FAF9F6]">
-            Explore the Historical Background <LuArrowRight className="h-4 w-4" />
+            Explore the Historical Background <LuArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
       </div>
@@ -237,7 +247,11 @@ export async function AboutKanoView() {
       <TrackPageVisit slug={ABOUT_KANO.visitSlug} />
       <ChapterBreadcrumb label={ABOUT_KANO.h1} />
 
-      <div className="mt-10 grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
+      <div className="mt-10 grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12">
+        <div className="lg:col-span-4">
+          <ChapterNav activeKey="about-kano" />
+        </div>
+
         <div className="min-w-0 lg:col-span-8">
           <Eyebrow>Chapter 01 · Kano State</Eyebrow>
           <h1 className="mt-4 font-serif text-4xl font-medium tracking-tight text-ink sm:text-6xl">{ABOUT_KANO.h1}</h1>
@@ -250,7 +264,7 @@ export async function AboutKanoView() {
             </figure>
           ) : null}
 
-          <div className="mt-10 max-w-2xl space-y-5 text-base leading-relaxed text-ink/90 sm:text-lg">
+          <div className="mt-10 max-w-[67ch] space-y-5 text-base leading-[1.7] text-ink">
             {paragraphs.map((p, i) => (
               <p key={i}>{p}</p>
             ))}
@@ -258,23 +272,20 @@ export async function AboutKanoView() {
 
           <PullQuote cite={ABOUT_KANO.h1}>{paragraphs[1] || paragraphs[0]}</PullQuote>
 
-          <p className="max-w-2xl text-base leading-relaxed text-muted">{closing}</p>
-        </div>
+          <p className="max-w-[67ch] text-base leading-[1.7] text-ink">{closing}</p>
 
-        <aside className="space-y-6 lg:col-span-4 lg:sticky lg:top-24">
-          <ChapterNav activeKey="about-kano" />
-          <div className="rounded-2xl border border-line bg-surface p-6">
+          <div className="mt-10 rounded-2xl border border-line bg-surface p-6 sm:p-8">
             <h2 className="font-serif text-xl font-semibold text-ink">At a Glance</h2>
-            <dl className="mt-4 divide-y divide-line">
+            <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
               {bullets.map((b, i) => (
-                <div key={i} className="py-3.5 first:pt-0 last:pb-0">
+                <div key={i} className="rounded-xl bg-surface-muted p-4">
                   <dt className="font-mono text-[11px] uppercase tracking-wider text-muted">{String(b.label || '').replace(/:$/, '')}</dt>
-                  <dd className="mt-1 text-sm font-semibold text-ink">{b.value}</dd>
+                  <dd className="mt-1.5 text-sm font-semibold text-ink">{b.value}</dd>
                 </div>
               ))}
             </dl>
           </div>
-        </aside>
+        </div>
       </div>
 
       <NextChapter currentSlug="about-kano" />
@@ -322,9 +333,12 @@ export async function HistoricalBackgroundView() {
       </section>
 
       <div className="shell py-12 sm:py-16">
-        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
+        <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <ChapterNav activeKey="historical-background" />
+          </div>
           <div className="min-w-0 lg:col-span-8">
-            <p className="font-serif text-xl leading-relaxed text-ink sm:text-2xl">{intro}</p>
+            <p className="max-w-[67ch] text-lg leading-[1.7] text-ink">{intro}</p>
             <PullQuote cite="The Kano Chronicle, on the founding of Kano">
               According to the Kano Chronicle, the first King of Kano, Bagauda, a grandson of the mythical hero Bayajidda, established his rule in the year 999 AD, marking the beginning of the Hausa Kingdom of Kano.
             </PullQuote>
@@ -334,7 +348,7 @@ export async function HistoricalBackgroundView() {
                 <section key={i} className="border-t border-line pt-8">
                   <p className="font-mono text-xs font-semibold text-brand tabular">Period 0{i + 1}</p>
                   <h2 className="mt-2 font-serif text-2xl font-semibold text-ink sm:text-3xl">{sec.h3}</h2>
-                  <div className="mt-4 space-y-4 text-base leading-relaxed text-ink/90">
+                  <div className="mt-4 max-w-[67ch] space-y-4 text-base leading-[1.7] text-ink">
                     {(sec.paragraphs || []).map((p: string, j: number) => (
                       <p key={j}>{p}</p>
                     ))}
@@ -342,34 +356,31 @@ export async function HistoricalBackgroundView() {
                 </section>
               ))}
             </div>
-          </div>
 
-          <aside className="space-y-6 lg:col-span-4 lg:sticky lg:top-24">
-            <ChapterNav activeKey="historical-background" />
-
-            <div className="rounded-2xl border border-line bg-surface p-6">
-              <div className="flex items-center gap-2 text-brand">
-                <LuBookOpen className="h-4 w-4" />
-                <h2 className="font-mono text-xs font-semibold uppercase tracking-wider">{HISTORICAL_BACKGROUND.sidebarPeriodsHeading}</h2>
+            <div className="mt-12 grid grid-cols-1 items-start gap-6 sm:grid-cols-2">
+              <div className="rounded-2xl border border-line bg-surface p-6">
+                <div className="flex items-center gap-2 text-brand">
+                  <LuBookOpen className="h-4 w-4" />
+                  <h2 className="font-mono text-xs font-semibold uppercase tracking-wider">{HISTORICAL_BACKGROUND.sidebarPeriodsHeading}</h2>
+                </div>
+                <ol className="mt-5 space-y-0">
+                  {periods.map((p, i) => (
+                    <li key={p} className="relative flex gap-3 pb-5 last:pb-0">
+                      {i < periods.length - 1 ? <span className="absolute left-[5px] top-3 bottom-0 w-px bg-line-strong" aria-hidden="true" /> : null}
+                      <span className="relative mt-1.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true" />
+                      <span className="text-xs font-semibold leading-snug text-ink">{p}</span>
+                    </li>
+                  ))}
+                </ol>
               </div>
-              <ol className="mt-5 space-y-0">
-                {periods.map((p, i) => (
-                  <li key={p} className="relative flex gap-3 pb-5 last:pb-0">
-                    {i < periods.length - 1 ? <span className="absolute left-[5px] top-3 bottom-0 w-px bg-line-strong" aria-hidden="true" /> : null}
-                    <span className="relative mt-1.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true" />
-                    <span className="text-xs font-semibold leading-snug text-ink">{p}</span>
-                  </li>
-                ))}
-              </ol>
+              {chronicle ? (
+                <figure className="rounded-2xl border border-line bg-surface p-5">
+                  <img src={chronicle.url} alt={chronicle.alt} width={chronicle.width} height={chronicle.height} className="w-full rounded-lg object-contain" />
+                  <figcaption className="mt-3 text-xs text-muted">{HISTORICAL_BACKGROUND.figureCaption}</figcaption>
+                </figure>
+              ) : null}
             </div>
-
-            {chronicle ? (
-              <figure className="rounded-2xl border border-line bg-surface p-5">
-                <img src={chronicle.url} alt={chronicle.alt} width={chronicle.width} height={chronicle.height} className="w-full rounded-lg object-contain" />
-                <figcaption className="mt-3 text-xs text-muted">{HISTORICAL_BACKGROUND.figureCaption}</figcaption>
-              </figure>
-            ) : null}
-          </aside>
+          </div>
         </div>
 
         {/* Landmarks */}
@@ -380,7 +391,7 @@ export async function HistoricalBackgroundView() {
               const photo = idx === 0 ? REPO_PHOTOS.cityWalls : REPO_PHOTOS.dyePits;
               return (
                 <figure key={l.title} className="overflow-hidden rounded-2xl border border-line bg-surface">
-                  <img src={photo.src} alt={l.alt} width={photo.width} height={photo.height} className="aspect-[16/10] w-full object-cover" />
+                  <img src={photo.src} alt={l.alt} width={photo.width} height={photo.height} className="aspect-[16/10] w-full bg-surface-muted object-contain" />
                   <figcaption className="p-6">
                     <p className="flex items-center gap-1.5 font-mono text-xs text-brand"><LuLandmark className="h-3.5 w-3.5" /> Heritage Landmark</p>
                     <h3 className="mt-2 font-serif text-2xl font-semibold text-ink">{l.title}</h3>
@@ -414,33 +425,38 @@ export async function LgasView() {
       <TrackPageVisit slug={LGAS_CONTENT.visitSlug} />
       <ChapterBreadcrumb label={LGAS_CONTENT.h1} />
 
-      <div className="mt-10 grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
+      <div className="mt-10 grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12">
+        <div className="lg:col-span-4">
+          <ChapterNav activeKey="local-government-areas" />
+        </div>
+
         <div className="min-w-0 lg:col-span-8">
           <Eyebrow>Chapter 03 · Administration</Eyebrow>
           <h1 className="mt-4 font-serif text-4xl font-medium tracking-tight text-ink sm:text-5xl">{LGAS_CONTENT.h1}</h1>
           <h2 className="mt-8 font-serif text-2xl font-semibold text-ink">{headerH2}</h2>
-          <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">{headerP}</p>
+          <p className="mt-3 max-w-[67ch] text-sm leading-[1.7] text-muted sm:text-base">{headerP}</p>
 
           <div className="mt-8">
             <LgaFilterGrid lgas={lgas} />
           </div>
-        </div>
 
-        <aside className="space-y-6 lg:col-span-4">
-          <ChapterNav activeKey="local-government-areas" />
-          <div className="rounded-2xl border border-line bg-surface p-6">
-            <h2 className="font-serif text-xl font-semibold text-ink">{LGAS_CONTENT.sidebarHeading}</h2>
-            {sideParas.map((p, i) => (
-              <p key={i} className="mt-3 text-sm leading-relaxed text-muted">{p}</p>
-            ))}
+          <PullQuote cite={LGAS_CONTENT.h1}>{sideParas[0] || LGAS_CONTENT.sidebarParagraphs[0]}</PullQuote>
+
+          <div className="mt-6 grid grid-cols-1 items-start gap-6 md:grid-cols-2">
+            <div className="rounded-2xl border border-line bg-surface p-6">
+              <h2 className="font-serif text-xl font-semibold text-ink">{LGAS_CONTENT.sidebarHeading}</h2>
+              {sideParas.map((p, i) => (
+                <p key={i} className="mt-3 text-sm leading-[1.7] text-muted">{p}</p>
+              ))}
+            </div>
+            {mapImg ? (
+              <figure className="rounded-2xl border border-line bg-surface p-5">
+                <img src={mapImg.url} alt={LGAS_CONTENT.imageAlt} width={mapImg.width} height={mapImg.height} className="w-full rounded-lg object-contain" />
+                <figcaption className="mt-3 flex items-center gap-1.5 font-mono text-xs text-muted"><LuMapPin className="h-3.5 w-3.5 text-brand" aria-hidden="true" /> 44 Local Government Areas</figcaption>
+              </figure>
+            ) : null}
           </div>
-          {mapImg ? (
-            <figure className="rounded-2xl border border-line bg-surface p-5">
-              <img src={mapImg.url} alt={LGAS_CONTENT.imageAlt} width={mapImg.width} height={mapImg.height} className="w-full rounded-lg object-contain" />
-              <figcaption className="mt-3 flex items-center gap-1.5 font-mono text-xs text-muted"><LuMapPin className="h-3.5 w-3.5 text-brand" /> 44 Local Government Areas</figcaption>
-            </figure>
-          ) : null}
-        </aside>
+        </div>
       </div>
 
       <NextChapter currentSlug="local-government-areas" />
@@ -481,7 +497,7 @@ export async function EconomyInvestmentView() {
                 alt={REPO_PHOTOS.kurmiMarket.alt}
                 width={REPO_PHOTOS.kurmiMarket.width}
                 height={REPO_PHOTOS.kurmiMarket.height}
-                className="aspect-[16/10] w-full object-cover"
+                className="aspect-[16/10] w-full bg-surface-muted object-contain"
               />
               <figcaption className="bg-surface px-5 py-3 font-mono text-xs text-muted">{ECONOMY_INVESTMENT.imageCaption}</figcaption>
             </figure>
@@ -490,32 +506,35 @@ export async function EconomyInvestmentView() {
       </section>
 
       <div className="shell py-12 sm:py-16">
-        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-8">
-            <p className="text-base leading-relaxed text-ink/90 sm:text-lg">{paragraphs[1] || ECONOMY_INVESTMENT.paragraphs[1]}</p>
+        <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <ChapterNav activeKey="economy-and-investment" />
+          </div>
+          <div className="min-w-0 lg:col-span-8">
+            <p className="max-w-[67ch] text-base leading-[1.7] text-ink sm:text-lg">{paragraphs[1] || ECONOMY_INVESTMENT.paragraphs[1]}</p>
             <PullQuote cite={ECONOMY_INVESTMENT.h1}>{ECONOMY_INVESTMENT.paragraphs[0]}</PullQuote>
+
+            <section className="mt-10" aria-labelledby="sectors-h">
+              <h2 id="sectors-h" className="font-serif text-3xl font-semibold text-ink sm:text-4xl">{headerH2}</h2>
+              <p className="mt-2 text-sm leading-[1.7] text-muted sm:text-base">{headerP}</p>
+
+              <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
+                {sectors.map((sec, idx) => {
+                  const Icon = SECTOR_ICONS[idx % SECTOR_ICONS.length];
+                  return (
+                    <div key={idx} className="rounded-2xl border border-line bg-surface p-6 transition-colors hover:border-brand sm:p-7">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-tint text-brand">
+                        <Icon className="h-6 w-6" aria-hidden="true" />
+                      </div>
+                      <h3 className="mt-5 font-serif text-xl font-semibold text-ink sm:text-2xl">{sec.title}</h3>
+                      <p className="mt-3 text-sm leading-[1.7] text-muted">{sec.text}</p>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
           </div>
         </div>
-
-        <section className="mt-10" aria-labelledby="sectors-h">
-          <h2 id="sectors-h" className="font-serif text-3xl font-semibold text-ink sm:text-4xl">{headerH2}</h2>
-          <p className="mt-2 text-sm text-muted sm:text-base">{headerP}</p>
-
-          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
-            {sectors.map((sec, idx) => {
-              const Icon = SECTOR_ICONS[idx % SECTOR_ICONS.length];
-              return (
-                <div key={idx} className="rounded-2xl border border-line bg-surface p-7 transition-colors hover:border-brand">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-tint text-brand">
-                    <Icon className="h-6 w-6" aria-hidden="true" />
-                  </div>
-                  <h3 className="mt-5 font-serif text-2xl font-semibold text-ink">{sec.title}</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-muted">{sec.text}</p>
-                </div>
-              );
-            })}
-          </div>
-        </section>
 
         <NextChapter currentSlug="economy-and-investment" />
       </div>
@@ -580,7 +599,7 @@ export async function CultureTourismView() {
                   alt={REPO_PHOTOS.emirPalace.alt}
                   width={REPO_PHOTOS.emirPalace.width}
                   height={REPO_PHOTOS.emirPalace.height}
-                  className="aspect-[4/3] w-full rounded-xl object-cover"
+                  className="aspect-[4/3] w-full rounded-xl bg-surface-muted object-contain"
                 />
                 <figcaption className="flex items-center justify-between px-2 pt-3 pb-1 font-mono text-xs text-muted">
                   <span>{badge}</span>
@@ -593,14 +612,17 @@ export async function CultureTourismView() {
       </section>
 
       <div className="shell py-12 sm:py-16">
-        <ChapterNav activeKey="culture-and-tourism" />
-
-        <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-3">
+        <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <ChapterNav activeKey="culture-and-tourism" />
+          </div>
+          <div className="min-w-0 lg:col-span-8">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
           {cards.map((card, idx) => {
             const p = cardPhotos[idx % cardPhotos.length];
             return (
               <article key={idx} className="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface">
-                <img src={p.src} alt={p.alt} width={p.width} height={p.height} className={`w-full object-cover ${idx === 1 ? 'aspect-[4/5]' : 'aspect-[16/10]'}`} />
+                <img src={p.src} alt={p.alt} width={p.width} height={p.height} className="aspect-[16/10] w-full bg-surface-muted object-contain" />
                 <div className="flex flex-1 flex-col p-6">
                   <h2 className="font-serif text-2xl font-semibold text-ink">{card.title}</h2>
                   <ul className="mt-4 space-y-2.5">
@@ -651,13 +673,13 @@ export async function CultureTourismView() {
         <section className="mt-16" aria-labelledby="cult-high-h">
           <h2 id="cult-high-h" className="font-serif text-3xl font-semibold text-ink">{CULTURE_TOURISM.carouselH2}</h2>
           <p className="mt-2 text-sm text-muted">{CULTURE_TOURISM.carouselP}</p>
-          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
             {CULTURE_TOURISM.slides.map((s, i) => {
               const imgs = [REPO_PHOTOS.emirPalace, REPO_PHOTOS.dalaHill, REPO_PHOTOS.kurmiMarket, REPO_PHOTOS.cityWalls];
               const ph = imgs[i % imgs.length];
               return (
                 <figure key={s.title} className="overflow-hidden rounded-2xl border border-line bg-surface">
-                  <img src={ph.src} alt={s.alt} width={ph.width} height={ph.height} className="aspect-[4/3] w-full object-cover" />
+                  <img src={ph.src} alt={s.alt} width={ph.width} height={ph.height} className="aspect-[4/3] w-full bg-surface-muted object-contain" />
                   <figcaption className="p-5">
                     <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-brand">{s.tag}</p>
                     <h3 className="mt-1.5 font-serif text-xl font-semibold text-ink">{s.title}</h3>
@@ -700,6 +722,10 @@ export async function CultureTourismView() {
             </ul>
           </div>
         </section>
+
+            <PullQuote cite={CULTURE_TOURISM.h1}>{heroLead || CULTURE_TOURISM.heroLead}</PullQuote>
+          </div>
+        </div>
 
         <NextChapter currentSlug="culture-and-tourism" />
       </div>

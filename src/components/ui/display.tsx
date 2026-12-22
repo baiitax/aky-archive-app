@@ -114,7 +114,7 @@ export function ArchiveVisual({
   reference,
   aspectClass = 'aspect-[16/10]',
   className = '',
-  portraitMode = 'cover',
+  portraitMode = 'contain',
   priority = false,
 }: ArchiveVisualProps) {
   const portrait = isPortraitImage(width, height);
