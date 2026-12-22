@@ -4,6 +4,7 @@ import { SiteFooter } from '@/components/public/site-footer';
 import { PreloaderT1 } from '@/components/public/preloader-t1';
 import { RouteProgressT2 } from '@/components/public/route-progress-t2';
 import { BackToTop } from '@/components/public/back-to-top';
+import { WhatsAppButton } from '@/components/public/whatsapp-button';
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
@@ -15,6 +16,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
       </main>
       <SiteFooter />
       <RouteProgressT2 />
+      <WhatsAppButton />
       <BackToTop />
     </div>
   );
